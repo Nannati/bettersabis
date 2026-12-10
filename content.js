@@ -1,7 +1,7 @@
 // SABİS+ — content script.
-// Runs on obs.sabis.sakarya.edu.tr pages. It reads the "Ödevler" (homework) table
-// and saves the assignments in this browser only (chrome.storage.local).
-// Nothing is sent anywhere else.
+// Runs on obs.sabis.sakarya.edu.tr pages. It reads the "Ödevler" (homework) tables
+// and the "Sınav Takvimi" (exam calendar), and saves them in this browser only
+// (chrome.storage.local). Nothing is sent anywhere else.
 
 (() => {
   const ORIGIN = 'https://obs.sabis.sakarya.edu.tr';
@@ -32,16 +32,18 @@
     };
   }
 
+  // The SABİS card whose title is `title` (e.g. "Ödevler"), or null.
+  function findCard(root, title) {
+    for (const label of root.querySelectorAll('.card-label, .card-title, h3')) {
+      if (lower(label.textContent) === title) return label.closest('.card') || root;
+    }
+    return null;
+  }
+
   // Returns null if `root` does not contain the homework view,
   // [] if it does but there are no assignments, otherwise the list.
   function parseHomework(root, grupId) {
-    let card = null;
-    for (const label of root.querySelectorAll('.card-label, .card-title, h3')) {
-      if (lower(label.textContent) === 'ödevler') {
-        card = label.closest('.card') || root;
-        break;
-      }
-    }
+    const card = findCard(root, 'ödevler');
     if (!card) return null;
 
     const table = card.querySelector('table');
@@ -81,8 +83,80 @@
     return out;
   }
 
+  // "ISE309 WEB PROGRAMLAMA" -> { code: 'ISE309', name: 'WEB PROGRAMLAMA' }
+  function splitCourse(text) {
+    const m = norm(text).match(/^([A-ZÇĞİÖŞÜ]{2,5}\d{3}[A-Z]?)\s+(.+)$/);
+    return m ? { code: m[1], name: m[2] } : { code: '', name: norm(text) };
+  }
+
+  const DATE_ONLY = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
+
+  // Reads the "Sınav Takvimi" page (/Sinav/Takvim). Each exam is one row
+  // (name, type, date, time, duration) followed by a row with its place and seat.
+  // Returns null if `root` does not contain the exam calendar.
+  function parseExams(root) {
+    const card = findCard(root, 'sınav takvimi');
+    if (!card) return null;
+
+    const table = card.querySelector('table');
+    if (!table) return [];
+
+    const headRow = table.querySelector('thead tr');
+    const headers = headRow ? [...headRow.querySelectorAll('th')].map((th) => lower(th.textContent)) : [];
+    const col = (name, fallback) => {
+      const i = headers.indexOf(name);
+      return i >= 0 ? i : fallback;
+    };
+    const iName = col('ad', 0);
+    const iType = col('çalışma tipi', 1);
+    const iDate = col('sınav tarihi', 2);
+    const iTime = col('sınav saati', 3);
+    const iDur = col('süre', 4);
+
+    const rows = [...table.querySelectorAll('tbody tr')];
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      const tds = rows[i].querySelectorAll('td');
+      if (tds.length <= iDate) continue;
+      const dateText = norm(tds[iDate].textContent);
+      if (!DATE_ONLY.test(dateText)) continue;
+
+      const times = norm(tds[iTime]?.textContent).match(/\d{1,2}:\d{2}/g) || [];
+      const start = parseTrDate(`${dateText} ${times[0] || '00:00'}`);
+      let end = times[1] ? parseTrDate(`${dateText} ${times[1]}`) : null;
+      const minutes = parseInt(norm(tds[iDur]?.textContent), 10);
+      if (!end || end <= start) end = minutes > 0 ? start + minutes * 60000 : start;
+
+      // The row after an exam holds its place: room code, seat number, place name.
+      let room = '', seat = '', place = '';
+      const next = rows[i + 1] && rows[i + 1].querySelectorAll('td');
+      if (next && next.length >= 3 && !DATE_ONLY.test(norm(next[iDate]?.textContent))) {
+        room = norm(next[0].textContent);
+        seat = norm(next[1].textContent);
+        place = norm(next[2].textContent);
+        i++;
+      }
+
+      const { code, name } = splitCourse(tds[iName].textContent);
+      const type = norm(tds[iType]?.textContent);
+      out.push({
+        id: `exam-${code || name}|${type}|${dateText}|${times[0] || ''}`,
+        code,
+        title: name,
+        type,
+        start,
+        end,
+        timeKnown: times.length > 0,
+        room,
+        seat,
+        place,
+      });
+    }
+    return out;
+  }
+
   // Exposed for testing outside the extension.
-  const api = { parseTrDate, parseCourseInfo, parseHomework, grupIdFromPath };
+  const api = { parseTrDate, parseCourseInfo, parseHomework, parseExams, splitCourse, grupIdFromPath };
   if (typeof window !== 'undefined') window.__sabisDeadlines = api;
 
   const inExtension = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
@@ -114,6 +188,13 @@
     await chrome.storage.local.set(update);
   }
 
+  // The exam calendar always lists every exam, so it replaces the saved list.
+  async function saveExams(list) {
+    const exams = {};
+    for (const e of list) exams[e.id] = e;
+    await chrome.storage.local.set({ exams, examsUpdated: Date.now() });
+  }
+
   // 1) Passive: when you open a course's Ödevler tab, save what is shown.
   function watchCoursePage() {
     const grupId = grupIdFromPath(location.pathname);
@@ -134,8 +215,15 @@
     new MutationObserver(check).observe(container, { childList: true, subtree: true });
   }
 
+  // ...and when you open the Sınav Takvimi page, save the exams.
+  function watchExamPage() {
+    if (!/^\/Sinav\/Takvim/i.test(location.pathname)) return;
+    const list = parseExams(document);
+    if (list) saveExams(list).catch(() => {});
+  }
+
   // 2) Sync button: go through every course on "Seçilen Dersler" and read its homework,
-  //    the same way the SABİS page itself loads the Ödevler tab.
+  //    the same way the SABİS page itself loads the Ödevler tab, then read the exam calendar.
   const tokenFrom = (doc) => doc.querySelector('input[name="__RequestVerificationToken"]')?.value || null;
 
   async function getDoc(path) {
@@ -197,12 +285,21 @@
       await sleep(250); // be gentle with the SABİS server
     }
 
-    if (!results.length) throw new Error(t('errorNoHomework'));
-    await saveCourses(results, true);
+    let exams = null;
+    try {
+      exams = parseExams(await getDoc('/Sinav/Takvim'));
+    } catch (e) {
+      exams = null;
+    }
+
+    if (!results.length && exams === null) throw new Error(t('errorNoHomework'));
+    if (results.length) await saveCourses(results, true);
+    if (exams !== null) await saveExams(exams);
     return {
       courses: results.length,
       assignments: results.reduce((n, r) => n + r.assignments.length, 0),
       failed,
+      exams: exams === null ? null : exams.length,
     };
   }
 
@@ -217,4 +314,5 @@
   });
 
   watchCoursePage();
+  watchExamPage();
 })();
