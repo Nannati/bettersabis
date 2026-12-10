@@ -1,4 +1,4 @@
-// SABİS Deadlines — background service worker.
+// SABİS+ — background service worker.
 // Keeps the toolbar badge up to date and shows a reminder 24 hours before a deadline.
 
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';

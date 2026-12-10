@@ -1,4 +1,4 @@
-// SABİS Deadlines — content script.
+// SABİS+ — content script.
 // Runs on obs.sabis.sakarya.edu.tr pages. It reads the "Ödevler" (homework) table
 // and saves the assignments in this browser only (chrome.storage.local).
 // Nothing is sent anywhere else.

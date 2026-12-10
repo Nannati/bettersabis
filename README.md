@@ -1,22 +1,23 @@
-# SABİS Deadlines
+# SABİS+
 
-A Chrome extension that collects your homework deadlines from every course on
-[SABİS](https://obs.sabis.sakarya.edu.tr/), Sakarya University's student information
-system, into **one list with live countdowns**.
+A Chrome extension that adds the missing features to
+[SABİS](https://obs.sabis.sakarya.edu.tr/), Sakarya University's student information system.
 
-On SABİS itself, deadlines are spread across each course's *Ödevler* (Homework) tab,
-so you have to open every course to see what is due. This extension shows them all
-in one place.
+Its first feature collects your homework deadlines from every course into
+**one list with live countdowns**. On SABİS itself, deadlines are spread across each
+course's *Ödevler* (Homework) tab, so you have to open every course to see what is due.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="SABİS Ödev Takibi popup" width="380">
+  <img src="docs/screenshot.png" alt="SABİS+ popup" width="380">
   <br><sub>Popup with sample data</sub>
 </p>
 
-The extension's interface is in **Turkish** (*SABİS Ödev Takibi*), since most SABİS
-users are Turkish speakers. The code and documentation are in English.
+The extension's interface is in **Turkish**, since most SABİS users are Turkish
+speakers. The code and documentation are in English.
 
 ## Features
+
+### Homework deadlines
 
 - **All courses, one list:** every assignment, sorted by deadline
 - **Live countdown:** colour-coded: red under 2 days, orange under a week, green later
@@ -32,7 +33,7 @@ The extension is not on the Chrome Web Store yet. To install it from source:
 
 1. Download this repository (**Code → Download ZIP**) and unzip it, or clone it:
    ```bash
-   git clone https://github.com/Nannati/sabis-deadlines.git
+   git clone https://github.com/Nannati/sabis-plus.git
    ```
 2. Open `chrome://extensions` in Chrome.
 3. Turn on **Developer mode** (top right).
@@ -74,8 +75,12 @@ language that matches the browser and falls back to Turkish.
 
 ## Roadmap
 
-- [ ] Exams (*Sınavlar*) in the same list
+- [x] Homework deadlines with countdowns
 - [x] Turkish interface
+- [ ] Exams (*Sınavlar*) in the same list
+- [ ] Course average calculator
+- [ ] GPA "what-if" calculator on the transcript
+- [ ] Settings to turn each feature on or off
 - [ ] English interface option
 - [ ] Chrome Web Store release
 

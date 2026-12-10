@@ -1,4 +1,4 @@
-// SABİS Deadlines — popup: one list of every assignment, with live countdowns.
+// SABİS+ — popup: one list of every assignment, with live countdowns.
 
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';
 const DAY = 24 * 60 * 60 * 1000;

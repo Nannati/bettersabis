@@ -1,7 +1,7 @@
 {
-  "extName": { "message": "SABİS Ödev Takibi" },
+  "extName": { "message": "SABİS+" },
   "dateLocale": { "message": "tr-TR", "description": "Locale used to format dates and times." },
-  "extDescription":{ "message": "SABİS'teki tüm derslerin ödev teslim tarihlerini, geri sayımla birlikte tek bir listede gösterir." },
+  "extDescription": { "message": "SABİS için ek özellikler: tüm derslerin ödev teslim tarihleri, geri sayımla birlikte tek bir listede." },
 
   "syncButton": { "message": "↻ Güncelle" },
   "syncButtonTitle": { "message": "Tüm derslerin ödevlerini getir" },
