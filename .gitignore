@@ -1,0 +1,16 @@
+# Packaged builds for the Chrome Web Store
+*.zip
+*.crx
+*.pem
+
+# Saved SABİS pages (contain personal data and session tokens)
+*.html
+!popup.html
+*_files/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

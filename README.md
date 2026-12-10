@@ -1,0 +1,77 @@
+# SABİS Deadlines
+
+A Chrome extension that collects your homework deadlines from every course on
+[SABİS](https://obs.sabis.sakarya.edu.tr/), Sakarya University's student information
+system, into **one list with live countdowns**.
+
+On SABİS itself, deadlines are spread across each course's *Ödevler* (Homework) tab,
+so you have to open every course to see what is due. This extension shows them all
+in one place.
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="SABİS Deadlines popup" width="380">
+  <br><sub>Popup with sample data</sub>
+</p>
+
+## Features
+
+- **All courses, one list:** every assignment, sorted by deadline
+- **Live countdown:** colour-coded: red under 2 days, orange under a week, green later
+- **One-click sync:** reads the homework of all courses on *Seçilen Dersler* at once
+- **Auto-update:** opening a course's *Ödevler* tab also refreshes that course
+- **Mark as done:** submitted work moves to a *Done & past* section
+- **Badge:** the toolbar icon shows how many assignments are due within 3 days
+- **Reminders:** a desktop notification 24 hours before each deadline
+
+## Installation
+
+The extension is not on the Chrome Web Store yet. To install it from source:
+
+1. Download this repository (**Code → Download ZIP**) and unzip it, or clone it:
+   ```bash
+   git clone https://github.com/Nannati/sabis-deadlines.git
+   ```
+2. Open `chrome://extensions` in Chrome.
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select the project folder (the one containing `manifest.json`).
+5. Pin the extension from the puzzle-piece menu.
+
+## Usage
+
+1. Log in to SABİS as usual.
+2. Open the extension and press **↻ Sync**.
+3. If you installed the extension while SABİS was already open, reload the SABİS tab first.
+
+## How it works
+
+| File | Role |
+|---|---|
+| `content.js` | Runs on SABİS pages. Reads the *Ödevler* table and, on sync, loads each course's homework view the same way the SABİS page does. |
+| `background.js` | Service worker. Updates the badge and sends reminders, checking every 15 minutes. |
+| `popup.html` / `popup.js` / `popup.css` | The list you see when you click the icon. |
+| `manifest.json` | Chrome extension manifest (Manifest V3). |
+
+Data is stored with `chrome.storage.local`, so it stays in your browser.
+
+## Privacy
+
+- The extension only runs on `obs.sabis.sakarya.edu.tr`.
+- It **never** reads, stores or sends your password. You log in to SABİS yourself.
+- Assignment data stays **in your browser only**. Nothing is sent to any other server.
+- Sync makes a few requests to SABİS, one course at a time with a short pause between them, to keep the load on the university's server light.
+
+## Roadmap
+
+- [ ] Exams (*Sınavlar*) in the same list
+- [ ] Turkish interface option
+- [ ] Chrome Web Store release
+
+## Disclaimer
+
+This is an independent student project. It is not affiliated with or endorsed by
+Sakarya University or BAUM. SABİS may change its pages at any time, which can break
+the extension until it is updated.
+
+## License
+
+[MIT](LICENSE) © 2026 Natnael Nigussu Tilahun
