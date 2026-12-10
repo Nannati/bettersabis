@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project are listed here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [1.1.0] - 2026-12-10
+
+### Added
+- Exams from the *Sınav Takvimi* page in the same list as homework, with the exam
+  type, countdown to the start time, room and seat number.
+- Filters for all items, homework only or exams only.
+- Exams in the toolbar badge, and a reminder 24 hours before each exam.
+- Parser tests (`npm test`) with made-up pages that have the same structure as SABİS.
+
+## [1.0.0] - 2026-12-10
+
+### Added
+- Homework deadlines from every course in one list, with live countdowns.
+- One-click sync of all courses, and auto-update when a course's *Ödevler* tab is opened.
+- Mark as done, toolbar badge and a reminder 24 hours before each deadline.
+- Turkish interface via `chrome.i18n`.
+
+[1.1.0]: https://github.com/Nannati/sabis-plus/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/Nannati/sabis-plus/releases/tag/v1.0.0
