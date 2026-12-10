@@ -3,6 +3,7 @@
 
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';
 const DAY = 24 * 60 * 60 * 1000;
+const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
 
 async function refresh() {
   const s = await chrome.storage.local.get(['assignments', 'done', 'notified']);
@@ -22,14 +23,14 @@ async function refresh() {
   let changed = false;
   for (const a of open) {
     if (a.end - now < DAY && !notified[a.id]) {
-      const due = new Date(a.end).toLocaleString('tr-TR', {
+      const due = new Date(a.end).toLocaleString(t('dateLocale'), {
         day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
       });
       chrome.notifications.create(a.id, {
         type: 'basic',
         iconUrl: 'icons/icon128.png',
-        title: `Due in less than 24 hours: ${a.title}`,
-        message: `${a.code ? a.code + ' · ' : ''}${a.courseName || ''}\nDeadline: ${due}`,
+        title: t('notifyTitle', a.title),
+        message: `${a.code ? a.code + ' · ' : ''}${a.courseName || ''}\n${t('notifyDeadline', due)}`,
         priority: 2,
       });
       notified[a.id] = now;

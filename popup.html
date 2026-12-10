@@ -1,20 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>SABİS Deadlines</title>
+  <title>SABİS</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
+  <!-- Texts come from _locales/<lang>/messages.json via data-i18n (see popup.js). -->
   <header>
     <div class="brand">
       <span class="logo">⏰</span>
       <div>
-        <h1>SABİS Deadlines</h1>
-        <p id="summary">Loading…</p>
+        <h1 data-i18n="extName"></h1>
+        <p id="summary" data-i18n="loading"></p>
       </div>
     </div>
-    <button id="sync" title="Read homework from all your courses">↻ Sync</button>
+    <button id="sync" data-i18n="syncButton" data-i18n-title="syncButtonTitle"></button>
   </header>
 
   <div id="status" hidden></div>
@@ -28,7 +29,7 @@
 
   <footer>
     <span id="last-sync"></span>
-    <a id="open-sabis" href="#">Open SABİS ↗</a>
+    <a id="open-sabis" href="#" data-i18n="openSabis"></a>
   </footer>
 
   <script src="popup.js"></script>

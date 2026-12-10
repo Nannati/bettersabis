@@ -1,0 +1,74 @@
+{
+  "extName": { "message": "SABİS Ödev Takibi" },
+  "dateLocale": { "message": "tr-TR", "description": "Locale used to format dates and times." },
+  "extDescription":{ "message": "SABİS'teki tüm derslerin ödev teslim tarihlerini, geri sayımla birlikte tek bir listede gösterir." },
+
+  "syncButton": { "message": "↻ Güncelle" },
+  "syncButtonTitle": { "message": "Tüm derslerin ödevlerini getir" },
+  "loading": { "message": "Yükleniyor…" },
+
+  "summary": {
+    "message": "$OPEN$ ödev bekliyor · $WEEK$ tanesi bu hafta",
+    "placeholders": { "open": { "content": "$1" }, "week": { "content": "$2" } }
+  },
+  "nothingDue": { "message": "Bekleyen ödev yok 🎉" },
+  "emptyTitle": { "message": "Henüz ödev yok" },
+  "emptyText": { "message": "SABİS'e giriş yapıp ↻ Güncelle'ye basın ya da herhangi bir dersin Ödevler sekmesini açın." },
+  "allCaughtUp": { "message": "Hepsi tamam. Teslim edilecek ödev kalmadı." },
+
+  "countdownDays": {
+    "message": "$D$g $H$sa $M$dk kaldı",
+    "placeholders": { "d": { "content": "$1" }, "h": { "content": "$2" }, "m": { "content": "$3" } }
+  },
+  "countdownHours": {
+    "message": "$H$sa $M$dk $S$sn kaldı",
+    "placeholders": { "h": { "content": "$1" }, "m": { "content": "$2" }, "s": { "content": "$3" } }
+  },
+  "deadlinePassed": { "message": "Süre doldu" },
+  "doneLabel": { "message": "Tamamlandı ✓" },
+  "markDone": { "message": "Tamamlandı olarak işaretle" },
+  "markNotDone": { "message": "Tamamlanmadı olarak işaretle" },
+  "openInSabis": { "message": "SABİS'te aç" },
+  "pastToggle": {
+    "message": "Tamamlanan ve geçmiş ($COUNT$)",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+
+  "lastSync": {
+    "message": "Son güncelleme: $WHEN$",
+    "placeholders": { "when": { "content": "$1" } }
+  },
+  "neverSynced": { "message": "Henüz güncellenmedi" },
+  "justNow": { "message": "az önce" },
+  "minutesAgo": { "message": "$N$ dk önce", "placeholders": { "n": { "content": "$1" } } },
+  "hoursAgo": { "message": "$N$ sa önce", "placeholders": { "n": { "content": "$1" } } },
+  "daysAgo": { "message": "$N$ gün önce", "placeholders": { "n": { "content": "$1" } } },
+  "openSabis": { "message": "SABİS'i aç ↗" },
+
+  "statusSyncing": { "message": "Derslerin ödevleri okunuyor…" },
+  "statusOpenedSabis": { "message": "SABİS açıldı. Gerekirse giriş yapın, sonra tekrar ↻ Güncelle'ye basın." },
+  "statusReloadTab": { "message": "SABİS sekmesini yenileyin (F5), sonra tekrar ↻ Güncelle'ye basın." },
+  "statusFailed": { "message": "Güncelleme başarısız oldu." },
+  "statusSynced": {
+    "message": "$COURSES$ ders · $COUNT$ ödev güncellendi",
+    "placeholders": { "courses": { "content": "$1" }, "count": { "content": "$2" } }
+  },
+  "statusSomeFailed": {
+    "message": " · $N$ ders okunamadı",
+    "placeholders": { "n": { "content": "$1" } }
+  },
+
+  "errorUnreachable": { "message": "SABİS'e ulaşılamadı. Giriş yaptınız mı?" },
+  "errorNoCourses": { "message": "Seçilen Dersler sayfasında ders bulunamadı." },
+  "errorNotLoggedIn": { "message": "SABİS'e giriş yapılmamış. Giriş yapıp tekrar deneyin." },
+  "errorNoHomework": { "message": "Hiçbir dersin ödevleri okunamadı." },
+
+  "notifyTitle": {
+    "message": "24 saatten az kaldı: $TITLE$",
+    "placeholders": { "title": { "content": "$1" } }
+  },
+  "notifyDeadline": {
+    "message": "Son teslim: $WHEN$",
+    "placeholders": { "when": { "content": "$1" } }
+  }
+}

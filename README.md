@@ -9,9 +9,12 @@ so you have to open every course to see what is due. This extension shows them a
 in one place.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="SABİS Deadlines popup" width="380">
+  <img src="docs/screenshot.png" alt="SABİS Ödev Takibi popup" width="380">
   <br><sub>Popup with sample data</sub>
 </p>
+
+The extension's interface is in **Turkish** (*SABİS Ödev Takibi*), since most SABİS
+users are Turkish speakers. The code and documentation are in English.
 
 ## Features
 
@@ -39,7 +42,7 @@ The extension is not on the Chrome Web Store yet. To install it from source:
 ## Usage
 
 1. Log in to SABİS as usual.
-2. Open the extension and press **↻ Sync**.
+2. Open the extension and press **↻ Güncelle** (Sync).
 3. If you installed the extension while SABİS was already open, reload the SABİS tab first.
 
 ## How it works
@@ -50,8 +53,17 @@ The extension is not on the Chrome Web Store yet. To install it from source:
 | `background.js` | Service worker. Updates the badge and sends reminders, checking every 15 minutes. |
 | `popup.html` / `popup.js` / `popup.css` | The list you see when you click the icon. |
 | `manifest.json` | Chrome extension manifest (Manifest V3). |
+| `_locales/tr/messages.json` | All interface texts (Turkish). |
 
 Data is stored with `chrome.storage.local`, so it stays in your browser.
+
+## Translations
+
+All user-facing texts live in `_locales/<language>/messages.json` and are loaded with
+the [`chrome.i18n`](https://developer.chrome.com/docs/extensions/reference/api/i18n) API.
+Turkish (`tr`) is the default. To add another language, copy `_locales/tr/` to a new
+folder such as `_locales/en/` and translate the `message` values. Chrome picks the
+language that matches the browser and falls back to Turkish.
 
 ## Privacy
 
@@ -63,7 +75,8 @@ Data is stored with `chrome.storage.local`, so it stays in your browser.
 ## Roadmap
 
 - [ ] Exams (*Sınavlar*) in the same list
-- [ ] Turkish interface option
+- [x] Turkish interface
+- [ ] English interface option
 - [ ] Chrome Web Store release
 
 ## Disclaimer

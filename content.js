@@ -88,6 +88,8 @@
   const inExtension = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
   if (!inExtension) return;
 
+  const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+
   // results: [{ grupId, code, name, assignments: [...] }]
   async function saveCourses(results, fullSync) {
     const s = await chrome.storage.local.get(['assignments', 'courses']);
@@ -147,7 +149,7 @@
     try {
       listDoc = await getDoc('/Ders');
     } catch (e) {
-      throw new Error('Could not reach SABİS. Are you logged in?');
+      throw new Error(t('errorUnreachable'));
     }
 
     const ids = [
@@ -159,9 +161,7 @@
     ];
     if (!ids.length) {
       throw new Error(
-        tokenFrom(listDoc)
-          ? 'No courses found on the "Seçilen Dersler" page.'
-          : 'Not logged in to SABİS. Log in and try again.'
+        tokenFrom(listDoc) ? t('errorNoCourses') : t('errorNotLoggedIn')
       );
     }
 
@@ -197,7 +197,7 @@
       await sleep(250); // be gentle with the SABİS server
     }
 
-    if (!results.length) throw new Error('Could not read homework from any course.');
+    if (!results.length) throw new Error(t('errorNoHomework'));
     await saveCourses(results, true);
     return {
       courses: results.length,

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "SABİS Deadlines",
+  "name": "__MSG_extName__",
   "version": "1.0.0",
-  "description": "All your SABİS homework deadlines in one list, with live countdowns and reminders.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "tr",
   "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": ["https://obs.sabis.sakarya.edu.tr/*"],
   "background": {
@@ -16,7 +17,7 @@
     }
   ],
   "action": {
-    "default_title": "SABİS Deadlines",
+    "default_title": "__MSG_extName__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
