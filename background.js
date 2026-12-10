@@ -1,44 +1,72 @@
 // SABİS+ — background service worker.
-// Keeps the toolbar badge up to date and shows a reminder 24 hours before a deadline.
+// Keeps the toolbar badge up to date and shows a reminder 24 hours before
+// a homework deadline or an exam.
 
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';
 const DAY = 24 * 60 * 60 * 1000;
 const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
 
+const formatWhen = (ts) => new Date(ts).toLocaleString(t('dateLocale'), {
+  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+});
+
+// Homework and exams as one list of upcoming events; `at` is the deadline or exam start.
+function upcoming(assignments, exams, done, now) {
+  const hw = Object.values(assignments)
+    .filter((a) => !done[a.id] && a.end > now)
+    .map((a) => ({
+      id: a.id,
+      at: a.end,
+      title: t('notifyTitle', a.title),
+      message: `${a.code ? a.code + ' · ' : ''}${a.courseName || ''}\n${t('notifyDeadline', formatWhen(a.end))}`,
+      url: a.url || `${SABIS}/Ders`,
+    }));
+  const ex = Object.values(exams)
+    .filter((e) => e.start > now)
+    .map((e) => ({
+      id: e.id,
+      at: e.start,
+      title: t('notifyExamTitle', e.title),
+      message: [
+        `${e.code ? e.code + ' · ' : ''}${e.type || ''}`,
+        t('notifyExamWhen', formatWhen(e.start)) + (e.seat ? ` · ${t('seat', e.seat)}` : ''),
+      ].join('\n'),
+      url: `${SABIS}/Sinav/Takvim`,
+    }));
+  return [...hw, ...ex];
+}
+
 async function refresh() {
-  const s = await chrome.storage.local.get(['assignments', 'done', 'notified']);
+  const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'notified']);
   const assignments = s.assignments || {};
-  const done = s.done || {};
+  const exams = s.exams || {};
   const notified = s.notified || {};
   const now = Date.now();
 
-  const open = Object.values(assignments).filter((a) => !done[a.id] && a.end > now);
-  const soon = open.filter((a) => a.end - now < 3 * DAY);
+  const open = upcoming(assignments, exams, s.done || {}, now);
+  const soon = open.filter((it) => it.at - now < 3 * DAY);
 
   await chrome.action.setBadgeText({ text: soon.length ? String(soon.length) : '' });
   await chrome.action.setBadgeBackgroundColor({
-    color: soon.some((a) => a.end - now < DAY) ? '#F64E60' : '#FFA800',
+    color: soon.some((it) => it.at - now < DAY) ? '#F64E60' : '#FFA800',
   });
 
   let changed = false;
-  for (const a of open) {
-    if (a.end - now < DAY && !notified[a.id]) {
-      const due = new Date(a.end).toLocaleString(t('dateLocale'), {
-        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-      });
-      chrome.notifications.create(a.id, {
+  for (const it of open) {
+    if (it.at - now < DAY && !notified[it.id]) {
+      chrome.notifications.create(it.id, {
         type: 'basic',
         iconUrl: 'icons/icon128.png',
-        title: t('notifyTitle', a.title),
-        message: `${a.code ? a.code + ' · ' : ''}${a.courseName || ''}\n${t('notifyDeadline', due)}`,
+        title: it.title,
+        message: it.message,
         priority: 2,
       });
-      notified[a.id] = now;
+      notified[it.id] = now;
       changed = true;
     }
   }
   for (const id of Object.keys(notified)) {
-    if (!assignments[id]) {
+    if (!assignments[id] && !exams[id]) {
       delete notified[id];
       changed = true;
     }
@@ -57,13 +85,14 @@ chrome.runtime.onStartup.addListener(() => { ensureAlarm(); refresh(); });
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'tick') refresh(); });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && (changes.assignments || changes.done)) refresh();
+  if (area === 'local' && (changes.assignments || changes.exams || changes.done)) refresh();
 });
 
 chrome.notifications.onClicked.addListener(async (id) => {
   const { assignments = {} } = await chrome.storage.local.get('assignments');
   const a = assignments[id];
-  chrome.tabs.create({ url: (a && a.url) || `${SABIS}/Ders` });
+  const url = id.startsWith('exam-') ? `${SABIS}/Sinav/Takvim` : (a && a.url) || `${SABIS}/Ders`;
+  chrome.tabs.create({ url });
   chrome.notifications.clear(id);
 });
 

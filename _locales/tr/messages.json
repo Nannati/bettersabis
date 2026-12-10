@@ -78,5 +78,13 @@
   "notifyDeadline": {
     "message": "Son teslim: $WHEN$",
     "placeholders": { "when": { "content": "$1" } }
+  },
+  "notifyExamTitle": {
+    "message": "Sınava 24 saatten az kaldı: $TITLE$",
+    "placeholders": { "title": { "content": "$1" } }
+  },
+  "notifyExamWhen": {
+    "message": "Sınav: $WHEN$",
+    "placeholders": { "when": { "content": "$1" } }
   }
 }
