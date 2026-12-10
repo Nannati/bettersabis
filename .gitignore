@@ -6,6 +6,7 @@
 # Saved SABİS pages (contain personal data and session tokens)
 *.html
 !popup.html
+!tests/fixtures/*.html
 *_files/
 
 # OS / editor files
