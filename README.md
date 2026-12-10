@@ -3,7 +3,7 @@
 A Chrome extension that adds the missing features to
 [SABİS](https://obs.sabis.sakarya.edu.tr/), Sakarya University's student information system.
 
-Its first feature collects your homework deadlines from every course into
+It collects your homework deadlines from every course, plus your exams, into
 **one list with live countdowns**. On SABİS itself, deadlines are spread across each
 course's *Ödevler* (Homework) tab, so you have to open every course to see what is due.
 
@@ -26,6 +26,14 @@ speakers. The code and documentation are in English.
 - **Mark as done:** submitted work moves to a *Done & past* section
 - **Badge:** the toolbar icon shows how many assignments are due within 3 days
 - **Reminders:** a desktop notification 24 hours before each deadline
+
+### Exams
+
+- **Exam calendar in the same list:** every exam from *Sınav Takvimi*, with its type
+  (*Ara Sınav*, *Final*, *Bütünleme*), countdown to the start time, room and seat number
+- **Filters:** show everything, only homework (*Ödevler*) or only exams (*Sınavlar*)
+- **Reminders:** exams count in the badge and get a notification 24 hours before
+- **Auto-update:** opening the *Sınav Takvimi* page also refreshes the exams
 
 ## Installation
 
@@ -50,11 +58,12 @@ The extension is not on the Chrome Web Store yet. To install it from source:
 
 | File | Role |
 |---|---|
-| `content.js` | Runs on SABİS pages. Reads the *Ödevler* table and, on sync, loads each course's homework view the same way the SABİS page does. |
+| `content.js` | Runs on SABİS pages. Reads the *Ödevler* tables and the *Sınav Takvimi*; on sync, loads each course's homework view the same way the SABİS page does, then the exam calendar. |
 | `background.js` | Service worker. Updates the badge and sends reminders, checking every 15 minutes. |
 | `popup.html` / `popup.js` / `popup.css` | The list you see when you click the icon. |
 | `manifest.json` | Chrome extension manifest (Manifest V3). |
 | `_locales/tr/messages.json` | All interface texts (Turkish). |
+| `tests/` | Parser tests with made-up pages that have the same structure as SABİS. |
 
 Data is stored with `chrome.storage.local`, so it stays in your browser.
 
@@ -66,18 +75,32 @@ Turkish (`tr`) is the default. To add another language, copy `_locales/tr/` to a
 folder such as `_locales/en/` and translate the `message` values. Chrome picks the
 language that matches the browser and falls back to Turkish.
 
+## Development
+
+The extension itself has no build step and no dependencies: edit the files and press
+**↻ reload** on the extension in `chrome://extensions`.
+
+The page parsers have tests that run with Node.js 20 or newer:
+
+```bash
+npm test
+```
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
+(`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+
 ## Privacy
 
 - The extension only runs on `obs.sabis.sakarya.edu.tr`.
 - It **never** reads, stores or sends your password. You log in to SABİS yourself.
-- Assignment data stays **in your browser only**. Nothing is sent to any other server.
+- Homework and exam data stays **in your browser only**. Nothing is sent to any other server.
 - Sync makes a few requests to SABİS, one course at a time with a short pause between them, to keep the load on the university's server light.
 
 ## Roadmap
 
 - [x] Homework deadlines with countdowns
 - [x] Turkish interface
-- [ ] Exams (*Sınavlar*) in the same list
+- [x] Exams in the same list
 - [ ] Course average calculator
 - [ ] GPA "what-if" calculator on the transcript
 - [ ] Settings to turn each feature on or off
