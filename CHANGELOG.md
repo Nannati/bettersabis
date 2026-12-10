@@ -4,6 +4,17 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-10
+
+### Changed
+- Redesigned popup: a calmer, neutral look where colour only marks urgency;
+  items grouped by day (*Bugün*, *Yarın*, *Bu hafta*, *Daha sonra*); round checkboxes;
+  shorter countdowns; course names in normal case instead of capitals; icons instead of emojis.
+- New app icon.
+
+### Added
+- Dark mode that follows the system setting.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added
@@ -21,5 +32,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[1.2.0]: https://github.com/Nannati/sabis-plus/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Nannati/sabis-plus/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Nannati/sabis-plus/releases/tag/v1.0.0
