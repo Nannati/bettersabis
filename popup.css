@@ -4,6 +4,7 @@
   --bg: #f6f6f7;
   --surface: #ffffff;
   --track: #ebebee;
+  --segment: #ffffff;
   --border: #e7e7ea;
   --border-strong: #d4d4d8;
   --hover: #f4f4f5;
@@ -24,6 +25,38 @@
   --ok-bg: #e9f6ec;
 
   --shadow: 0 1px 2px rgba(24, 24, 27, .06);
+  color-scheme: light;
+}
+
+/* Dark mode follows the system setting. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111113;
+    --surface: #1a1a1d;
+    --track: #232327;
+    --segment: #34343a;
+    --border: #2a2a2f;
+    --border-strong: #3a3a40;
+    --hover: #222226;
+    --text: #ececef;
+    --muted: #9b9ba3;
+    --faint: #6b6b73;
+    --ink: #ececef;
+    --on-ink: #111113;
+
+    --red: #ff8a80;
+    --red-bg: #3a1717;
+    --amber: #f2c25b;
+    --amber-bg: #3a2c0f;
+    --neutral-bg: #26262b;
+    --blue: #8fb0ff;
+    --blue-bg: #1b2643;
+    --ok: #7ad594;
+    --ok-bg: #15301e;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -105,7 +138,7 @@ h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
 }
 #filters button:hover { color: var(--text); }
 #filters button.active {
-  background: var(--surface);
+  background: var(--segment);
   color: var(--text);
   box-shadow: var(--shadow), 0 0 0 1px rgba(24, 24, 27, .04);
 }
