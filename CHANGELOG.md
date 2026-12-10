@@ -4,6 +4,13 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-10
+
+### Changed
+- Renamed the project from SABİS+ to **BetterSABIS**, because another extension
+  already uses the name "SABIS PLUS". The repository moved to `Nannati/bettersabis`.
+- New "B" mark in the header and the app icon.
+
 ## [1.2.0] - 2026-12-10
 
 ### Changed
@@ -32,6 +39,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[1.2.1]: https://github.com/Nannati/bettersabis/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Nannati/bettersabis/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Nannati/bettersabis/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Nannati/bettersabis/releases/tag/v1.0.0
