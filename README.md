@@ -8,8 +8,10 @@ It collects your homework deadlines from every course, plus your exams, into
 course's *Ödevler* (Homework) tab, so you have to open every course to see what is due.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="SABİS+ popup" width="380">
-  <br><sub>Popup with sample data</sub>
+  <img src="docs/screenshot.png" alt="SABİS+ popup, light theme" width="320">
+  &nbsp;
+  <img src="docs/screenshot-dark.png" alt="SABİS+ popup, dark theme" width="320">
+  <br><sub>Popup with sample data, in the light and dark theme</sub>
 </p>
 
 The extension's interface is in **Turkish**, since most SABİS users are Turkish
@@ -19,11 +21,11 @@ speakers. The code and documentation are in English.
 
 ### Homework deadlines
 
-- **All courses, one list:** every assignment, sorted by deadline
-- **Live countdown:** colour-coded: red under 2 days, orange under a week, green later
+- **All courses, one list:** every assignment, grouped by day (*Bugün*, *Yarın*, *Bu hafta*, *Daha sonra*)
+- **Countdown:** red under 2 days, amber under a week
 - **One-click sync:** reads the homework of all courses on *Seçilen Dersler* at once
 - **Auto-update:** opening a course's *Ödevler* tab also refreshes that course
-- **Mark as done:** submitted work moves to a *Done & past* section
+- **Mark as done:** tick the circle and the assignment moves to a *Done & past* section
 - **Badge:** the toolbar icon shows how many assignments are due within 3 days
 - **Reminders:** a desktop notification 24 hours before each deadline
 
@@ -32,6 +34,11 @@ speakers. The code and documentation are in English.
 - **Exam calendar in the same list:** every exam from *Sınav Takvimi*, with its type
   (*Ara Sınav*, *Final*, *Bütünleme*), countdown to the start time, room and seat number
 - **Filters:** show everything, only homework (*Ödevler*) or only exams (*Sınavlar*)
+
+### Design
+
+- Clean, neutral interface; colour is used only for urgency
+- **Dark mode** that follows your system setting
 - **Reminders:** exams count in the badge and get a notification 24 hours before
 - **Auto-update:** opening the *Sınav Takvimi* page also refreshes the exams
 
@@ -51,7 +58,7 @@ The extension is not on the Chrome Web Store yet. To install it from source:
 ## Usage
 
 1. Log in to SABİS as usual.
-2. Open the extension and press **↻ Güncelle** (Sync).
+2. Open the extension and press **Güncelle** (Sync).
 3. If you installed the extension while SABİS was already open, reload the SABİS tab first.
 
 ## How it works
