@@ -53,6 +53,32 @@ button {
 }
 #sync:disabled { opacity: .6; cursor: progress; }
 
+#filters {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px 0;
+}
+#filters button {
+  flex: 1;
+  padding: 5px 0;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+#filters button.active { background: var(--head); color: #fff; }
+
+.type {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #eee5ff;
+  color: #8950fc;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 #status {
   margin: 10px 12px 0;
   padding: 8px 10px;
