@@ -1,4 +1,4 @@
-// SABİS+ — popup: one list of every assignment and exam, grouped by day, with countdowns.
+// BetterSABIS — popup: one list of every assignment and exam, grouped by day, with countdowns.
 
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';
 const EXAM_CALENDAR = `${SABIS}/Sinav/Takvim`;

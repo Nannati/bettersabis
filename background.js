@@ -1,4 +1,4 @@
-// SABİS+ — background service worker.
+// BetterSABIS — background service worker.
 // Keeps the toolbar badge up to date and shows a reminder 24 hours before
 // a homework deadline or an exam.
 

@@ -1,4 +1,4 @@
-# SABİS+
+# BetterSABIS
 
 A Chrome extension that adds the missing features to
 [SABİS](https://obs.sabis.sakarya.edu.tr/), Sakarya University's student information system.
@@ -8,9 +8,9 @@ It collects your homework deadlines from every course, plus your exams, into
 course's *Ödevler* (Homework) tab, so you have to open every course to see what is due.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="SABİS+ popup, light theme" width="320">
+  <img src="docs/screenshot.png" alt="BetterSABIS popup, light theme" width="320">
   &nbsp;
-  <img src="docs/screenshot-dark.png" alt="SABİS+ popup, dark theme" width="320">
+  <img src="docs/screenshot-dark.png" alt="BetterSABIS popup, dark theme" width="320">
   <br><sub>Popup with sample data, in the light and dark theme</sub>
 </p>
 
@@ -48,7 +48,7 @@ The extension is not on the Chrome Web Store yet. To install it from source:
 
 1. Download this repository (**Code → Download ZIP**) and unzip it, or clone it:
    ```bash
-   git clone https://github.com/Nannati/sabis-plus.git
+   git clone https://github.com/Nannati/bettersabis.git
    ```
 2. Open `chrome://extensions` in Chrome.
 3. Turn on **Developer mode** (top right).

@@ -1,5 +1,5 @@
 {
-  "extName": { "message": "SABİS+" },
+  "extName": { "message": "BetterSABIS" },
   "dateLocale": { "message": "tr-TR", "description": "Locale used to format dates and times." },
   "extDescription": { "message": "SABİS için ek özellikler: tüm derslerin ödev teslim tarihleri ve sınavları, geri sayımla birlikte tek bir listede." },
 

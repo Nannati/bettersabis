@@ -32,6 +32,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
-[1.2.0]: https://github.com/Nannati/sabis-plus/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/Nannati/sabis-plus/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/Nannati/sabis-plus/releases/tag/v1.0.0
+[1.2.0]: https://github.com/Nannati/bettersabis/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/Nannati/bettersabis/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/Nannati/bettersabis/releases/tag/v1.0.0

@@ -1,4 +1,4 @@
-// SABİS+ — content script.
+// BetterSABIS — content script.
 // Runs on obs.sabis.sakarya.edu.tr pages. It reads the "Ödevler" (homework) tables
 // and the "Sınav Takvimi" (exam calendar), and saves them in this browser only
 // (chrome.storage.local). Nothing is sent anywhere else.
