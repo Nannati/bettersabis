@@ -70,6 +70,13 @@
     });
   }
 
+  // Exams with more than one session are written "1. Oturum İNGİLİZCE III";
+  // show them as "İngilizce III · 1. Oturum".
+  function examTitle(raw) {
+    const m = String(raw || '').match(/^(\d+\.\s*Oturum)\s+(.+)$/i);
+    return m ? `${titleCase(m[2])} · ${m[1]}` : titleCase(raw);
+  }
+
   function countdown(ms, kind) {
     if (ms <= 0) return t(kind === 'exam' ? 'examPassed' : 'deadlinePassed');
     const d = Math.floor(ms / DAY);
@@ -136,8 +143,8 @@
       const room = titleCase(e.room);
       const where = [placeName, room && !placeName.includes(room) ? room : ''].filter(Boolean).join(', ');
       return {
-        kind: 'exam', id: e.id, title: titleCase(e.title), tag: e.type,
-        code: e.code || '', course: titleCase(e.title), where, seat: e.seat || '', end: e.end,
+        kind: 'exam', id: e.id, title: examTitle(e.title), tag: e.type,
+        code: e.code || '', course: examTitle(e.title), where, seat: e.seat || '', end: e.end,
         meta: [where, e.seat && t('seat', e.seat)].filter(Boolean).join(' · '),
         metaTitle: [e.code, e.place].filter(Boolean).join(' · '),
         at: e.start, start: e.start, url: EXAM_CALENDAR, done: false, withTime: e.timeKnown,

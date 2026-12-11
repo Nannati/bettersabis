@@ -26,7 +26,6 @@
         <span class="mark" aria-hidden="true">B</span>
         <div class="heading">
           <h1 data-i18n="menuTitle"></h1>
-          <p class="summary" data-i18n="loading"></p>
         </div>
         <div class="actions">
           <span class="synced"></span>
@@ -241,8 +240,19 @@
         const box = el('div', `card stat ${cls}`);
         const l = el('span', 'label');
         l.append(el('i', `dot ${dot}`), document.createTextNode(label));
-        box.append(l, value, sub);
+        box.append(l, value, ...[].concat(sub));
         return box;
+      };
+      // The dot follows the time left, like the list: red under 2 days, amber under 7.
+      const dotFor = (it) => {
+        if (!it) return 'grey';
+        const u = urgency(it.at - now);
+        return u === 'red' ? 'red' : u === 'amber' ? 'amber' : 'grey';
+      };
+      const sub = (text, title) => {
+        const s = el('span', 'sub', text);
+        if (title) s.title = title;
+        return s;
       };
       const countdownValue = (it) => {
         const v = el('span', 'value', it ? countdown(it.at - now, it.kind) : '—');
@@ -251,11 +261,14 @@
       };
       const stats = q('.stats');
       stats.replaceChildren(
-        tile('red', t('tileNextDeadline'), countdownValue(hw[0]),
-          el('span', 'sub', hw[0] ? [hw[0].title, hw[0].code].filter(Boolean).join(' · ') : t('tileNone')),
+        tile(dotFor(hw[0]), t('tileNextDeadline'), countdownValue(hw[0]),
+          hw[0] ? sub([hw[0].title, hw[0].course || hw[0].code].filter(Boolean).join(' · '),
+            [hw[0].code, hw[0].course].filter(Boolean).join(' · ')) : sub(t('tileNone')),
           hw[0] && hw[0].at - now < 2 * DAY ? 'red' : ''),
         tile('blue', t('tileNextExam'), countdownValue(ex[0]),
-          el('span', 'sub', ex[0] ? [ex[0].title, ex[0].where, ex[0].seat && t('seat', ex[0].seat)].filter(Boolean).join(' · ') : t('tileNone'))),
+          ex[0] ? [sub([ex[0].tag, ex[0].title].filter(Boolean).join(' · ')),
+            sub([ex[0].where, ex[0].seat && t('seat', ex[0].seat)].filter(Boolean).join(' · ') || '—')]
+            : sub(t('tileNone'))),
         tile('amber', t('tileThisWeek'), el('span', 'value', String(week.length)),
           el('span', 'sub', t('tileThisWeekSub', week.filter((i) => i.kind === 'hw').length, week.filter((i) => i.kind === 'exam').length))),
         (() => {
@@ -446,10 +459,6 @@
       const all = items(state);
       const now = Date.now();
       const open = all.filter((it) => !it.done && it.at > now);
-      const hwCount = open.filter((it) => it.kind === 'hw').length;
-      q('.summary').textContent = open.length
-        ? t('summary', hwCount, open.length - hwCount, open.filter((it) => it.at - now < 7 * DAY).length)
-        : t('nothingDue');
       q('.synced').textContent = state.lastSync ? t('lastSync', timeAgo(state.lastSync)) : t('neverSynced');
       q('.synced').classList.toggle('fresh', !!state.lastSync && now - state.lastSync < 6 * 3600e3);
 

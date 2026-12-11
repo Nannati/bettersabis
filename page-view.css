@@ -48,7 +48,6 @@
 }
 .heading { min-width: 0; }
 h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
-.summary { margin: 0; color: var(--muted); font-size: 12.5px; }
 .actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .synced { display: flex; align-items: center; gap: 6px; margin-right: 6px; color: var(--faint); font-size: 12px; }
 .synced::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
@@ -76,6 +75,7 @@ h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
 .stat .dot { width: 8px; height: 8px; border-radius: 50%; }
 .dot.red { background: var(--red); } .dot.blue { background: var(--blue); }
 .dot.amber { background: var(--amber-bar); } .dot.green { background: var(--green); }
+.dot.grey { background: var(--faint); }
 .stat .value { font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .stat .value small { margin-left: 6px; color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: 0; }
 .stat.red .value { color: var(--red); }

@@ -39,7 +39,7 @@
   "prevMonth": { "message": "Önceki ay" },
   "nextMonth": { "message": "Sonraki ay" },
   "legendDone": { "message": "Geçmiş / tamamlanan" },
-  "tileNextDeadline": { "message": "En yakın teslim" },
+  "tileNextDeadline": { "message": "Sonraki teslim" },
   "tileNextExam": { "message": "Sonraki sınav" },
   "tileThisWeek": { "message": "Bu hafta" },
   "tileThisWeekSub": {
