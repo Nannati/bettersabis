@@ -43,11 +43,18 @@ speakers. The code and documentation are in English.
 - **Filters:** show everything, only homework (*Ödevler*) or only exams (*Sınavlar*)
 - **Reminders:** exams count in the badge and get a notification 24 hours before
 - **Auto-update:** opening the *Sınav Takvimi* page also refreshes the exams
+- **Change alerts:** a notification when a new exam appears, or when an exam's date, time,
+  room or seat changes
 
 ### Inside SABİS
 
 - **Menu item:** *Ödevler ve Sınavlar* is added to SABİS's left menu, right under *Sınav Takvimi*
-- **Full page:** it opens the same list as a wide page inside SABİS, with room for full course and exam place names
+- **Full page that uses the whole screen:**
+  - **Summary tiles:** the nearest deadline and next exam with live countdowns, what is due this week, and how much homework is done this term
+  - **Table** with the course, place and seat, date and time left, plus **search** and filter counts
+  - **Month calendar:** dots on deadline and exam days; click a day to show only that day
+  - **Recent changes:** new homework, new exams, and exam room or time changes, with *Yeni* / *Yer değişti* / *Saat değişti* tags in the table
+  - **Add to calendar:** download every upcoming deadline and exam as an `.ics` file for Google Calendar, Outlook or your phone, with a reminder a day before
 - **Menu badge:** a red number shows how many items are due within 3 days
 - Nothing changes on the SABİS server: the item exists only in your browser
 
@@ -82,7 +89,8 @@ After the first sync, the list keeps itself up to date whenever you use SABİS.
 | File | Role |
 |---|---|
 | `content.js` | Runs on SABİS pages. Reads the *Ödevler* tables and the *Sınav Takvimi*; on sync, loads each course's homework view the same way the SABİS page does, then the exam calendar. Adds the *Ödevler ve Sınavlar* menu item and its page. |
-| `list-view.js` / `list-view.css` | The list itself, shared by the popup and the page inside SABİS. On SABİS it is drawn in a shadow root, so SABİS's styles and the extension's never mix. |
+| `list-view.js` / `list-view.css` | The list in the popup, plus the helpers the SABİS page shares with it. |
+| `page-view.js` / `page-view.css` | The *Ödevler ve Sınavlar* page inside SABİS, and the `.ics` export. It is drawn in a shadow root, so SABİS's styles and the extension's never mix. |
 | `background.js` | Service worker. Updates the badge, sends reminders and new-homework alerts, and every 15 minutes asks an open SABİS tab to sync if the last sync is over 3 hours old. |
 | `popup.html` / `popup.js` / `popup.css` | The popup you see when you click the icon. |
 | `manifest.json` | Chrome extension manifest (Manifest V3). |
@@ -127,7 +135,9 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - [x] Exams in the same list
 - [x] *Ödevler ve Sınavlar* page in the SABİS menu
 - [x] Automatic sync and new homework alerts
-- [ ] Calendar view and "Add to Google Calendar"
+- [x] Calendar view and "Add to calendar" (.ics)
+- [x] Exam change alerts
+- [ ] Today's classes from *Ders Programı*
 - [ ] Course average calculator
 - [ ] GPA "what-if" calculator on the transcript
 - [ ] Settings to turn each feature on or off
