@@ -17,38 +17,51 @@ SABİS için resmi olmayan eklenti: tüm ödevler, sınavlar ve kısa sınavlar 
 **Description:**
 
 ```
-BetterSABIS, Sakarya Üniversitesi öğrencileri için SABİS'e eksik özellikleri ekler.
-Tüm derslerinizin ödevleri, sınavları ve kısa sınavları tek bir listede, geri sayımla.
+Ödev, sınav ve kısa sınavlarınız tek listede, geri sayımla.
 
-ÖDEVLER
-• Tüm derslerin ödev teslim tarihleri tek listede, canlı geri sayımla
-• Tamamlandı olarak işaretleme
-• Teslimden 24 saat önce hatırlatma ve araç çubuğunda yaklaşan teslim sayısı
-• Yeni ödev eklendiğinde bildirim
+[TR]
 
-SINAVLAR VE KISA SINAVLAR
-• Sınav Takvimi'ndeki tüm sınavlar: tür, tarih, saat, derslik ve sıra numarası
-• Sınavın yeri veya saati değişince bildirim
-• Derslerin Sınavlar sekmesindeki kısa sınavlar ve yeni kısa sınav bildirimi
+BetterSABIS - Sakarya Üniversitesi öğrencileri için SABİS'e eksik özellikleri ekler.
 
-SABİS İÇİNDE
-• Sol menüye "Ödevler ve Sınavlar" sayfası eklenir
-• Özet kartlar, aranabilir tablo, aylık takvim ve son değişiklikler
-• Bugünkü dersleriniz, derslik bilgisiyle
-• "Takvime ekle": ödev, sınav ve dersleri Google Takvim, Outlook veya telefonunuza ekleyin (.ics)
+📚 ÖDEVLER
+- Tüm derslerin teslim tarihleri tek listede, canlı geri sayımla
+- Teslimden 24 saat önce hatırlatma, yeni ödev bildirimi
 
-GİZLİLİK
-• Tüm veriler yalnızca kendi tarayıcınızda saklanır; hiçbir sunucuya gönderilmez
-• Şifreniz hiçbir zaman okunmaz; SABİS'e kendiniz giriş yaparsınız
-• Açık kaynak: https://github.com/Nannati/bettersabis
+📝 SINAVLAR
+- Sınav takvimi: tarih, saat, derslik ve sıra numarası
+- Kısa sınavlar ve sınav yeri/saati değişince bildirim
 
-NASIL KULLANILIR
-1. SABİS'e giriş yapın
-2. Eklenti simgesine veya SABİS menüsündeki "Ödevler ve Sınavlar"a tıklayın
-3. "Güncelle"ye basın. Sonrasında liste, SABİS açıkken birkaç saatte bir kendiliğinden güncellenir
+📅 SABİS İÇİNDE
+- Menüde "Ödevler ve Sınavlar" sayfası ve bugünkü dersleriniz
+- Takvime ekle: Google Takvim, Outlook veya telefonunuz
 
-Bu eklenti resmi değildir; Sakarya Üniversitesi veya BAUM ile bir bağlantısı yoktur.
-SABİS sayfalarını değiştirirse eklenti güncellenene kadar bazı özellikler çalışmayabilir.
+🔒 GİZLİLİK
+- Veriler yalnızca tarayıcınızda kalır, hiçbir yere gönderilmez
+- Şifreniz okunmaz; açık kaynak: github.com/Nannati/bettersabis
+
+Resmi değildir; Sakarya Üniversitesi ile bağlantısı yoktur.
+
+[EN]
+
+BetterSABIS - adds the missing features to SABİS for Sakarya University students.
+
+📚 HOMEWORK
+- Every course's deadlines in one list, with live countdowns
+- A reminder 24 hours before each deadline, alerts for new homework
+
+📝 EXAMS
+- Exam calendar: date, time, room and seat number
+- Quizzes, and alerts when an exam's room or time changes
+
+📅 INSIDE SABİS
+- An "Ödevler ve Sınavlar" page in the menu, with today's classes
+- Add to calendar: Google Calendar, Outlook or your phone
+
+🔒 PRIVACY
+- Your data stays in your browser and is never sent anywhere
+- Your password is never read; open source: github.com/Nannati/bettersabis
+
+Unofficial; not affiliated with Sakarya University.
 ```
 
 **Screenshots (1280×800):** `docs/store/screenshot-1-page.png` (the page inside SABİS) and
