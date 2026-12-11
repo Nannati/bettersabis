@@ -45,6 +45,11 @@ speakers. The code and documentation are in English.
 - **Auto-update:** opening the *Sınav Takvimi* page also refreshes the exams
 - **Change alerts:** a notification when a new exam appears, or when an exam's date, time,
   room or seat changes
+- **Quizzes (*kısa sınav*):** sync reads each course's *Sınavlar* tab, so online quizzes
+  that are not in *Sınav Takvimi* show up too, with a *Yeni kısa sınav* alert. SABİS often
+  leaves their dates empty there; the date is read when you open the quiz's page on the
+  exam site (`esinav.sabis`) yourself, without starting it, or its *Sınav Listesi* page.
+  Then the quiz gets a countdown, a reminder and a calendar entry like any exam.
 
 ### Class schedule
 
@@ -96,7 +101,9 @@ After the first sync, the list keeps itself up to date whenever you use SABİS.
 
 | File | Role |
 |---|---|
-| `content.js` | Runs on SABİS pages. Reads the *Ödevler* tables, the *Sınav Takvimi* and the *Ders Programı*; on sync, loads each course's homework view the same way the SABİS page does, then the exam calendar and the class schedule. Adds the *Ödevler ve Sınavlar* menu item and its page. |
+| `content.js` | Runs on SABİS pages. Reads the *Ödevler* and *Sınavlar* tabs, the *Sınav Takvimi* and the *Ders Programı*; on sync, loads each course's homework and quiz tabs the same way the SABİS page does, then the exam calendar and the class schedule. Adds the *Ödevler ve Sınavlar* menu item and its page. |
+| `quiz.js` | Quiz helpers shared by every part: matches a quiz from a course's *Sınavlar* tab with its dates from the exam site. |
+| `esinav.js` | Runs on the exam site (`esinav.sabis.sakarya.edu.tr`). Only reads the quiz info and *Sınav Listesi* pages you open, for their start and end times. It never clicks anything there. |
 | `list-view.js` / `list-view.css` | The list in the popup, plus the helpers the SABİS page shares with it. |
 | `page-view.js` / `page-view.css` | The *Ödevler ve Sınavlar* page inside SABİS, and the `.ics` export. It is drawn in a shadow root, so SABİS's styles and the extension's never mix. |
 | `background.js` | Service worker. Updates the badge, sends reminders and new-homework alerts, and every 15 minutes asks an open SABİS tab to sync if the last sync is over 3 hours old. |
@@ -131,7 +138,8 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 ## Privacy
 
-- The extension only runs on `obs.sabis.sakarya.edu.tr`.
+- The extension only runs on `obs.sabis.sakarya.edu.tr` and the exam site `esinav.sabis.sakarya.edu.tr`.
+- On the exam site it only reads the pages you open yourself. It never opens, starts or clicks anything there.
 - It **never** reads, stores or sends your password. You log in to SABİS yourself.
 - Homework and exam data stays **in your browser only**. Nothing is sent to any other server.
 - Sync makes a few requests to SABİS, one course at a time with a short pause between them, to keep the load on the university's server light. Automatic sync runs at most once every 3 hours, and only while you have SABİS open and are logged in.

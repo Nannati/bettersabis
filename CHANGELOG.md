@@ -4,6 +4,15 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Quizzes (*kısa sınav*): sync also reads each course's *Sınavlar* tab, and a
+  *Yeni kısa sınav* alert shows when a teacher adds one.
+- Quiz dates are read from the exam site (`esinav.sabis`) when you open a quiz's page or the
+  *Sınav Listesi* page yourself. Dated quizzes count like exams: countdown, badge, reminder,
+  *Takvime ekle*. Quizzes without a date are listed under the table with a link to their page.
+
 ## [1.6.0] - 2026-12-11
 
 ### Added
@@ -86,6 +95,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[Unreleased]: https://github.com/Nannati/bettersabis/compare/v1.6.0...HEAD
 [1.6.0]: https://github.com/Nannati/bettersabis/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Nannati/bettersabis/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Nannati/bettersabis/compare/v1.3.0...v1.4.0
