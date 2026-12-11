@@ -29,6 +29,8 @@ speakers. The code and documentation are in English.
 - **All courses, one list:** every assignment, grouped by day (*Bugün*, *Yarın*, *Bu hafta*, *Daha sonra*)
 - **Countdown:** red under 2 days, amber under a week
 - **One-click sync:** reads the homework of all courses on *Seçilen Dersler* at once
+- **Automatic sync:** while SABİS is open, the list refreshes itself at most every 3 hours, so you don't have to press *Güncelle*
+- **New homework alert:** a desktop notification as soon as a sync finds homework that wasn't there before
 - **Auto-update:** opening a course's *Ödevler* tab also refreshes that course
 - **Mark as done:** tick the circle and the assignment moves to a *Done & past* section
 - **Badge:** the toolbar icon shows how many assignments are due within 3 days
@@ -73,13 +75,15 @@ The extension is not on the Chrome Web Store yet. To install it from source:
 2. Click **Ödevler ve Sınavlar** in the SABİS menu, or the extension icon in the toolbar, and press **Güncelle** (Sync).
 3. If you installed the extension while SABİS was already open, reload the SABİS tab first.
 
+After the first sync, the list keeps itself up to date whenever you use SABİS.
+
 ## How it works
 
 | File | Role |
 |---|---|
 | `content.js` | Runs on SABİS pages. Reads the *Ödevler* tables and the *Sınav Takvimi*; on sync, loads each course's homework view the same way the SABİS page does, then the exam calendar. Adds the *Ödevler ve Sınavlar* menu item and its page. |
 | `list-view.js` / `list-view.css` | The list itself, shared by the popup and the page inside SABİS. On SABİS it is drawn in a shadow root, so SABİS's styles and the extension's never mix. |
-| `background.js` | Service worker. Updates the badge and sends reminders, checking every 15 minutes. |
+| `background.js` | Service worker. Updates the badge, sends reminders and new-homework alerts, and every 15 minutes asks an open SABİS tab to sync if the last sync is over 3 hours old. |
 | `popup.html` / `popup.js` / `popup.css` | The popup you see when you click the icon. |
 | `manifest.json` | Chrome extension manifest (Manifest V3). |
 | `_locales/tr/messages.json` | All interface texts (Turkish). |
@@ -114,7 +118,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - The extension only runs on `obs.sabis.sakarya.edu.tr`.
 - It **never** reads, stores or sends your password. You log in to SABİS yourself.
 - Homework and exam data stays **in your browser only**. Nothing is sent to any other server.
-- Sync makes a few requests to SABİS, one course at a time with a short pause between them, to keep the load on the university's server light.
+- Sync makes a few requests to SABİS, one course at a time with a short pause between them, to keep the load on the university's server light. Automatic sync runs at most once every 3 hours, and only while you have SABİS open and are logged in.
 
 ## Roadmap
 
@@ -122,6 +126,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - [x] Turkish interface
 - [x] Exams in the same list
 - [x] *Ödevler ve Sınavlar* page in the SABİS menu
+- [x] Automatic sync and new homework alerts
 - [ ] Calendar view and "Add to Google Calendar"
 - [ ] Course average calculator
 - [ ] GPA "what-if" calculator on the transcript
