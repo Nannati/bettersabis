@@ -4,6 +4,20 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-11
+
+### Added
+- The *Ödevler ve Sınavlar* page now uses the whole screen: summary tiles (nearest
+  deadline, next exam, this week, term progress), a table with place and date columns,
+  search, filter counts, a month calendar that filters by day, and a list of recent changes.
+- *Takvime ekle*: download every upcoming deadline and exam as an `.ics` file, with a
+  reminder one day before.
+- Exam change alerts: a notification when a new exam appears or when an exam's date, time,
+  room or seat changes. Changed and new items get a tag in the table for 3 days.
+
+### Fixed
+- Roman numerals in course names stay as they are ("İngilizce III", not "İngilizce Iıı").
+
 ## [1.4.0] - 2026-12-11
 
 ### Added
@@ -64,6 +78,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[1.5.0]: https://github.com/Nannati/bettersabis/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Nannati/bettersabis/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Nannati/bettersabis/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Nannati/bettersabis/compare/v1.2.0...v1.2.1
