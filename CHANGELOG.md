@@ -4,6 +4,17 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-11
+
+### Added
+- *Ödevler ve Sınavlar* item in SABİS's left menu, right under *Sınav Takvimi*. It opens
+  the list as a wide page inside SABİS, with a red badge for items due within 3 days.
+
+### Changed
+- The list is now one shared module (`list-view.js`, `list-view.css`) used by both the
+  popup and the page inside SABİS.
+- The chosen filter is kept in extension storage, so the popup and the page share it.
+
 ## [1.2.1] - 2026-12-10
 
 ### Changed
@@ -39,6 +50,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[1.3.0]: https://github.com/Nannati/bettersabis/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Nannati/bettersabis/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Nannati/bettersabis/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Nannati/bettersabis/compare/v1.0.0...v1.1.0
