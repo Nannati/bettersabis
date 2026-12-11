@@ -82,7 +82,7 @@ speakers. The code and documentation are in English.
 
 ## Installation
 
-The Chrome Web Store version is on its way. Until then, install it from source:
+To install it from source:
 
 1. Download this repository (**Code → Download ZIP**) and unzip it, or clone it:
    ```bash
@@ -158,21 +158,6 @@ Full policy: [PRIVACY.md](PRIVACY.md) (Turkish and English).
 - It **never** reads, stores or sends your password. You log in to SABİS yourself.
 - Homework and exam data stays **in your browser only**. Nothing is sent to any other server.
 - Sync makes a few requests to SABİS, one course at a time with a short pause between them, to keep the load on the university's server light. Automatic sync runs at most once every 3 hours, and only while you have SABİS open and are logged in.
-
-## Roadmap
-
-- [x] Homework deadlines with countdowns
-- [x] Turkish interface
-- [x] Exams in the same list
-- [x] *Ödevler ve Sınavlar* page in the SABİS menu
-- [x] Automatic sync and new homework alerts
-- [x] Calendar view and "Add to calendar" (.ics)
-- [x] Exam change alerts
-- [x] Today's classes from *Ders Programı*
-- [x] Quizzes (*kısa sınav*) and classes in the calendar export
-- [ ] Chrome Web Store release
-- [ ] Settings to turn each feature on or off
-- [ ] English interface option
 
 ## Feedback
 
