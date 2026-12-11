@@ -389,7 +389,30 @@
     });
   }
 
+  // 4) Automatic sync, so new homework shows up without pressing Güncelle. It runs when a
+  //    SABİS page opens, and the background asks again every 15 minutes while a SABİS tab
+  //    stays open. At most once every 3 hours; after a failed try (for example when logged
+  //    out) it waits 10 minutes. The time of the try is saved first, so other tabs skip it.
+  const AUTO_SYNC_EVERY = 3 * 60 * 60 * 1000;
+  const AUTO_SYNC_RETRY = 10 * 60 * 1000;
+
+  async function maybeAutoSync() {
+    const { lastSync = 0, autoSyncTried = 0 } = await chrome.storage.local.get(['lastSync', 'autoSyncTried']);
+    const now = Date.now();
+    if (now - lastSync < AUTO_SYNC_EVERY || now - autoSyncTried < AUTO_SYNC_RETRY) return;
+    await chrome.storage.local.set({ autoSyncTried: now });
+    try {
+      await syncAll();
+    } catch {
+      // Not logged in or SABİS unreachable: try again later.
+    }
+  }
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg && msg.type === 'sabis-auto-sync') {
+      maybeAutoSync();
+      return;
+    }
     if (msg && msg.type === 'sabis-sync') {
       syncAll().then(
         (r) => sendResponse({ ok: true, ...r }),
@@ -402,4 +425,5 @@
   watchCoursePage();
   watchExamPage();
   watchMenuPage();
+  setTimeout(maybeAutoSync, 2000); // let the SABİS page finish loading first
 })();

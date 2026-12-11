@@ -74,6 +74,13 @@ async function refresh() {
   if (changed) await chrome.storage.local.set({ notified });
 }
 
+// Auto sync: the content script in an open SABİS tab does the work (it decides itself
+// whether the last sync is old enough), because only there is the user logged in.
+async function askForAutoSync() {
+  const tabs = await chrome.tabs.query({ url: `${SABIS}/*` });
+  if (tabs.length) chrome.tabs.sendMessage(tabs[0].id, { type: 'sabis-auto-sync' }).catch(() => {});
+}
+
 function ensureAlarm() {
   chrome.alarms.get('tick', (a) => {
     if (!a) chrome.alarms.create('tick', { periodInMinutes: 15 });
@@ -82,7 +89,11 @@ function ensureAlarm() {
 
 chrome.runtime.onInstalled.addListener(() => { ensureAlarm(); refresh(); });
 chrome.runtime.onStartup.addListener(() => { ensureAlarm(); refresh(); });
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'tick') refresh(); });
+chrome.alarms.onAlarm.addListener((a) => {
+  if (a.name !== 'tick') return;
+  refresh();
+  askForAutoSync();
+});
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && (changes.assignments || changes.exams || changes.done)) refresh();
