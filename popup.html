@@ -3,48 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <title>BetterSABIS</title>
+  <link rel="stylesheet" href="list-view.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <!-- Texts come from _locales/<lang>/messages.json via data-i18n (see popup.js). -->
-  <header>
-    <span class="mark" aria-hidden="true">B</span>
-    <div class="heading">
-      <h1 data-i18n="extName"></h1>
-      <p id="summary" data-i18n="loading"></p>
-    </div>
-    <button id="sync" data-i18n-title="syncButtonTitle">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.61-3.89M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-i18n="syncButton"></span>
-    </button>
-  </header>
-
-  <nav id="filters" role="tablist">
-    <button data-filter="all" data-i18n="filterAll" role="tab"></button>
-    <button data-filter="hw" data-i18n="filterHomework" role="tab"></button>
-    <button data-filter="exam" data-i18n="filterExams" role="tab"></button>
-  </nav>
-
-  <div id="status" hidden></div>
-
-  <main>
-    <div id="upcoming"></div>
-
-    <button id="toggle-past" hidden>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span></span>
-    </button>
-    <div id="past" hidden></div>
-  </main>
-
-  <footer>
-    <span id="last-sync"></span>
-    <a id="open-sabis" href="#">
-      <span data-i18n="openSabis"></span>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h6v6M12 4l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-  </footer>
-
+  <!-- The list itself is built by list-view.js, shared with the page inside SABİS. -->
+  <script src="list-view.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
