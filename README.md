@@ -3,9 +3,10 @@
 A Chrome extension that adds the missing features to
 [SABİS](https://obs.sabis.sakarya.edu.tr/), Sakarya University's student information system.
 
-It collects your homework deadlines from every course, plus your exams, into
-**one list with live countdowns**, right in SABİS's own menu and in the toolbar. On SABİS itself, deadlines are spread across each
-course's *Ödevler* (Homework) tab, so you have to open every course to see what is due.
+It collects your homework deadlines from every course, your exams and quizzes into
+**one list with live countdowns**, right in SABİS's own menu and in the toolbar, and shows
+today's classes. On SABİS itself, deadlines are spread across each course's *Ödevler*
+(Homework) tab, so you have to open every course to see what is due.
 
 <p align="center">
   <img src="docs/screenshot.png" alt="BetterSABIS popup, light theme" width="320">
@@ -32,7 +33,7 @@ speakers. The code and documentation are in English.
 - **Automatic sync:** while SABİS is open, the list refreshes itself at most every 3 hours, so you don't have to press *Güncelle*
 - **New homework alert:** a desktop notification as soon as a sync finds homework that wasn't there before
 - **Auto-update:** opening a course's *Ödevler* tab also refreshes that course
-- **Mark as done:** tick the circle and the assignment moves to a *Done & past* section
+- **Mark as done:** tick the circle and the assignment moves to *Tamamlanan ve geçmiş* (done and past)
 - **Badge:** the toolbar icon shows how many assignments are due within 3 days
 - **Reminders:** a desktop notification 24 hours before each deadline
 
@@ -65,7 +66,7 @@ speakers. The code and documentation are in English.
 
 - **Menu item:** *Ödevler ve Sınavlar* is added to SABİS's left menu, right under *Sınav Takvimi*
 - **Full page that uses the whole screen:**
-  - **Summary tiles:** the nearest deadline and next exam with live countdowns, what is due this week, and how much homework is done this term
+  - **Summary tiles:** the next deadline and next exam with live countdowns, what is due this week, and how much homework is done this term
   - **Table** with the course, place and seat, date and time left, plus **search** and filter counts
   - **Month calendar:** dots on deadline and exam days; click a day to show only that day
   - **Recent changes:** new homework, new exams, and exam room or time changes, with *Yeni* / *Yer değişti* / *Saat değişti* tags in the table and in the popup
@@ -81,7 +82,7 @@ speakers. The code and documentation are in English.
 
 ## Installation
 
-The extension is not on the Chrome Web Store yet. To install it from source:
+The Chrome Web Store version is on its way. Until then, install it from source:
 
 1. Download this repository (**Code → Download ZIP**) and unzip it, or clone it:
    ```bash
@@ -109,7 +110,7 @@ After the first sync, the list keeps itself up to date whenever you use SABİS.
 | `esinav.js` | Runs on the exam site (`esinav.sabis.sakarya.edu.tr`). Only reads the quiz info and *Sınav Listesi* pages you open, for their start and end times. It never clicks anything there. |
 | `list-view.js` / `list-view.css` | The list in the popup, plus the helpers the SABİS page shares with it. |
 | `page-view.js` / `page-view.css` | The *Ödevler ve Sınavlar* page inside SABİS, and the `.ics` export. It is drawn in a shadow root, so SABİS's styles and the extension's never mix. |
-| `background.js` | Service worker. Updates the badge, sends reminders and new-homework alerts, and every 15 minutes asks an open SABİS tab to sync if the last sync is over 3 hours old. |
+| `background.js` | Service worker. Updates the badge, sends reminders and alerts (new homework, new quizzes, exam changes), and every 15 minutes asks an open SABİS tab to sync if the last sync is over 3 hours old. |
 | `popup.html` / `popup.js` / `popup.css` | The popup you see when you click the icon. |
 | `manifest.json` | Chrome extension manifest (Manifest V3). |
 | `_locales/tr/messages.json` | All interface texts (Turkish). |
@@ -169,11 +170,15 @@ Full policy: [PRIVACY.md](PRIVACY.md) (Turkish and English).
 - [x] Exam change alerts
 - [x] Today's classes from *Ders Programı*
 - [x] Quizzes (*kısa sınav*) and classes in the calendar export
-- [ ] Course average calculator
-- [ ] GPA "what-if" calculator on the transcript
+- [ ] Chrome Web Store release
 - [ ] Settings to turn each feature on or off
 - [ ] English interface option
-- [ ] Chrome Web Store release
+
+## Feedback
+
+Found a bug, or did SABİS change a page and something stopped working? Please
+[open an issue](https://github.com/Nannati/bettersabis/issues). A screenshot helps, but
+crop out your name and student details first.
 
 ## Disclaimer
 
