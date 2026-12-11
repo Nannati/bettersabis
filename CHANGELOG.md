@@ -17,6 +17,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - The popup shows the *Yeni* / *Yer değişti* / *Saat değişti* tags too.
 
 ### Changed
+- Summary tiles: *Sonraki teslim* with a dot that follows the time left and the course name;
+  the exam tile shows *İngilizce III · 1. Oturum* with the place on its own line.
+- The page header no longer repeats the counts shown in the tiles.
 - The popup's footer link is now *Tüm sayfayı aç*: it opens the *Ödevler ve Sınavlar* page
   inside SABİS instead of the course list.
 
