@@ -103,6 +103,18 @@
     "message": "$N$ yeni ödev",
     "placeholders": { "n": { "content": "$1" } }
   },
+  "notifyNewExamTitle": {
+    "message": "Yeni sınav: $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "notifyExamTimeTitle": {
+    "message": "Sınav saati değişti: $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "notifyExamPlaceTitle": {
+    "message": "Sınav yeri değişti: $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
   "notifyExamTitle": {
     "message": "Sınava 24 saatten az kaldı: $TITLE$",
     "placeholders": { "title": { "content": "$1" } }

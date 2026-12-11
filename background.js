@@ -86,6 +86,9 @@ function notifyNewHomework(change, coursesChange) {
     (a) => !before[a.id] && known[a.grupId] && a.end > now
   );
   if (!fresh.length) return;
+  logChanges(fresh.map((a) => ({
+    kind: 'new-hw', id: a.id, title: a.title, code: a.code, course: a.courseName, when: a.end, at: now,
+  })));
 
   if (fresh.length > 3) {
     chrome.notifications.create('new|many', {
@@ -106,6 +109,55 @@ function notifyNewHomework(change, coursesChange) {
       priority: 1,
     });
   }
+}
+
+// What changed recently, for the "Son değişiklikler" list on the SABİS page and the
+// "Yeni" / "Yer değişti" / "Saat değişti" tags. Kept for 30 days, newest first.
+async function logChanges(entries) {
+  if (!entries.length) return;
+  const { changes = [] } = await chrome.storage.local.get('changes');
+  const now = Date.now();
+  const kept = [...entries, ...changes].filter((c) => now - c.at < 30 * DAY).slice(0, 50);
+  await chrome.storage.local.set({ changes: kept });
+}
+
+// Exams: the calendar is read as a whole, so compare it with the previous one. An exam is
+// the same exam when its course, name and type match; then its date, time or place may
+// have changed. The first time the calendar is read there is nothing to compare with.
+const examKey = (e) => `${e.code}|${e.title}|${e.type}`;
+const examPlace = (e) =>
+  [(e.place || '').split('/').pop() || e.room, e.seat && t('seat', e.seat)].filter(Boolean).join(' · ');
+
+function notifyExamChanges(change) {
+  if (!change.oldValue) return;
+  const before = new Map(Object.values(change.oldValue).map((e) => [examKey(e), e]));
+  const now = Date.now();
+  const log = [];
+  for (const e of Object.values(change.newValue || {})) {
+    if (e.start < now) continue;
+    const old = before.get(examKey(e));
+    const base = { id: e.id, title: e.title, code: e.code, type: e.type, at: now };
+    if (!old) {
+      log.push({ ...base, kind: 'new-exam', to: examPlace(e), when: e.start });
+      notify(`chg|${e.id}|new`, t('notifyNewExamTitle', e.title),
+        `${e.type || ''}\n${t('notifyExamWhen', formatWhen(e.start))}`);
+      continue;
+    }
+    if (old.start !== e.start) {
+      log.push({ ...base, kind: 'exam-time', from: old.start, to: e.start });
+      notify(`chg|${e.id}|time`, t('notifyExamTimeTitle', e.title),
+        `${formatWhen(old.start)} → ${formatWhen(e.start)}`);
+    }
+    if (examPlace(old) !== examPlace(e)) {
+      log.push({ ...base, kind: 'exam-place', from: examPlace(old), to: examPlace(e) });
+      notify(`chg|${e.id}|place`, t('notifyExamPlaceTitle', e.title), `${examPlace(old)} → ${examPlace(e)}`);
+    }
+  }
+  logChanges(log);
+}
+
+function notify(id, title, message) {
+  chrome.notifications.create(id, { type: 'basic', iconUrl: 'icons/icon128.png', title, message, priority: 1 });
 }
 
 // Auto sync: the content script in an open SABİS tab does the work (it decides itself
@@ -132,6 +184,7 @@ chrome.alarms.onAlarm.addListener((a) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.assignments) notifyNewHomework(changes.assignments, changes.courses);
+  if (changes.exams) notifyExamChanges(changes.exams);
   if (changes.assignments || changes.exams || changes.done) refresh();
 });
 
@@ -140,7 +193,7 @@ chrome.notifications.onClicked.addListener(async (id) => {
   const key = id.replace(/^new\|/, '');
   const a = assignments[key];
   let url = (a && a.url) || `${SABIS}/Ders`;
-  if (key.startsWith('exam-')) url = `${SABIS}/Sinav/Takvim`;
+  if (key.startsWith('exam-') || id.startsWith('chg|')) url = `${SABIS}/Sinav/Takvim`;
   if (id === 'new|many') url = `${SABIS}/#bettersabis`;
   chrome.tabs.create({ url });
   chrome.notifications.clear(id);
