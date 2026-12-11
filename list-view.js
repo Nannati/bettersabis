@@ -52,7 +52,7 @@
     </main>
     <footer>
       <span class="last-sync"></span>
-      <a class="open-sabis" href="#"><span data-i18n="openSabis"></span>${ICONS.external}</a>
+      <a class="open-sabis" href="#" data-i18n-title="openPageTitle"><span data-i18n="openPage"></span>${ICONS.external}</a>
     </footer>`;
 
   // SABİS writes names in capitals ("VERİTABANI YÖNETİM SİSTEMLERİ"); show them in
@@ -154,6 +154,20 @@
       };
     });
     return [...hw, ...exams, ...quizzes];
+  }
+
+  // The latest change per item, if recent: the small "Yeni" / "Yer değişti" /
+  // "Saat değişti" tags in the popup and in the page's table.
+  const RECENT = 3 * DAY;
+  function recentTags(changes, now = Date.now()) {
+    const tags = {};
+    for (const c of changes || []) {
+      if (now - c.at > RECENT || tags[c.id]) continue;
+      tags[c.id] = c.kind === 'exam-place' ? ['amber', t('tagMoved')]
+        : c.kind === 'exam-time' ? ['amber', t('tagRescheduled')]
+          : ['green', t('tagNew')];
+    }
+    return tags;
   }
 
   // Quizzes (kısa sınav) from the courses' "Sınavlar" tabs, with dates from the exam site.
@@ -268,6 +282,8 @@
     let filter = 'all';
     let showPast = false;
 
+    let tags = {};
+
     function renderRow(it, nearby) {
       const left = it.at - Date.now();
       const row = el('div', `row ${it.kind} ${it.done ? 'done' : urgency(left)}`);
@@ -290,7 +306,9 @@
 
       const body = el('div', 'body');
       body.title = t(it.quiz ? 'openQuizPage' : it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
-      body.append(el('div', 'title', it.title));
+      const title = el('div', 'title', it.title);
+      if (tags[it.id] && !it.done) title.prepend(el('span', `chg ${tags[it.id][0]}`, tags[it.id][1]));
+      body.append(title);
       const meta = el('div', 'meta');
       if (it.tag) {
         meta.append(el('span', 'tag', it.tag));
@@ -341,6 +359,7 @@
     function render() {
       const now = Date.now();
       const all = items(state);
+      tags = recentTags(state.changes, now);
       const shown = all.filter((it) => filter === 'all' || it.kind === filter);
       const isOpen = (it) => !it.done && it.at > now;
       const upcoming = shown.filter(isOpen).sort((x, y) => x.at - y.at);
@@ -451,7 +470,7 @@
     if (openLink) {
       openLink.addEventListener('click', (e) => {
         e.preventDefault();
-        options.open(`${SABIS}/Ders`);
+        options.open(`${SABIS}/#bettersabis`);
       });
     }
     app.querySelectorAll('.filters button').forEach((b) => {
@@ -465,7 +484,7 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !app.isConnected) return;
       if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.schedule
-        || changes.quizzes || changes.quizDates) load();
+        || changes.quizzes || changes.quizDates || changes.changes) load();
     });
 
     chrome.storage.local.get('uiFilter').then(({ uiFilter }) => {
@@ -480,6 +499,6 @@
     mount, readState, countDueSoon, titleCase,
     // Shared helpers for the page inside SABİS (page-view.js).
     util: { t, LOCALE, SABIS, EXAM_CALENDAR, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency,
-      dayGroup, startOfDay, timeAgo, el, pad, classDay, clockTime, undatedQuizzes, renderUndated },
+      dayGroup, startOfDay, timeAgo, el, pad, classDay, clockTime, undatedQuizzes, renderUndated, recentTags },
   };
 })();

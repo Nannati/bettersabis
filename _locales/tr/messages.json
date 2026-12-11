@@ -10,7 +10,7 @@
   },
 
   "exportIcs": { "message": "Takvime ekle" },
-  "exportIcsTitle": { "message": "Yaklaşan ödev ve sınavları takviminize ekleyin (Google Takvim, Outlook, telefon): bir .ics dosyası indirilir" },
+  "exportIcsTitle": { "message": "Yaklaşan ödev, sınav ve dersleri takviminize ekleyin (Google Takvim, Outlook, telefon): bir .ics dosyası indirilir" },
   "icsDone": {
     "message": "$N$ etkinlik indirildi. Dosyayı açarak veya takviminizde İçe aktar ile ekleyin.",
     "placeholders": { "n": { "content": "$1" } }
@@ -163,7 +163,6 @@
   "minutesAgo": { "message": "$N$ dk önce", "placeholders": { "n": { "content": "$1" } } },
   "hoursAgo": { "message": "$N$ sa önce", "placeholders": { "n": { "content": "$1" } } },
   "daysAgo": { "message": "$N$ gün önce", "placeholders": { "n": { "content": "$1" } } },
-  "openSabis": { "message": "SABİS'i aç" },
 
   "statusSyncing": { "message": "Ödevler ve sınav takvimi okunuyor…" },
   "statusOpenedSabis": { "message": "SABİS açıldı. Gerekirse giriş yapın, sonra tekrar Güncelle'ye basın." },
@@ -222,5 +221,10 @@
   "notifyNewQuizTitle": {"message": "Yeni kısa sınav: $T$", "placeholders": {"t": {"content": "$1"}}},
   "notifyNewQuizText": {"message": "Tarihini görmek için sınav sayfasını açın."},
   "notifyQuizTitle": {"message": "Kısa sınav: $T$", "placeholders": {"t": {"content": "$1"}}},
-  "notifyQuizWhen": {"message": "$A$ – $B$ arası açık", "placeholders": {"a": {"content": "$1"}, "b": {"content": "$2"}}}
+  "notifyQuizWhen": {"message": "$A$ – $B$ arası açık", "placeholders": {"a": {"content": "$1"}, "b": {"content": "$2"}}},
+  "icsDoneClasses": {"message": "$N$ ödev/sınav ve $C$ ders saati indirildi. Dosyayı açarak veya takviminizde İçe aktar ile ekleyin.", "placeholders": {"n": {"content": "$1"}, "c": {"content": "$2"}}},
+  "icsClassNote": {"message": "Ders Programı"},
+  "icsClassCategory": {"message": "Ders"},
+  "openPage": {"message": "Tüm sayfayı aç"},
+  "openPageTitle": {"message": "Ödevler ve Sınavlar sayfasını SABİS içinde aç"}
 }
