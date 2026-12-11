@@ -4,6 +4,20 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-11
+
+### Added
+- Automatic sync: while a SABİS tab is open and you are logged in, the list refreshes
+  itself at most every 3 hours. After a failed try it waits 10 minutes.
+- New homework alert: a desktop notification when a sync finds homework that wasn't
+  there before (one summary notification when there are more than 3). The first sync
+  and newly added courses stay quiet.
+
+### Fixed
+- When the extension is reloaded or updated while SABİS is open, the page no longer
+  throws "Extension context invalidated" every second. It stops and asks you to reload
+  the page instead.
+
 ## [1.3.0] - 2026-12-11
 
 ### Added
@@ -50,6 +64,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[1.4.0]: https://github.com/Nannati/bettersabis/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Nannati/bettersabis/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Nannati/bettersabis/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Nannati/bettersabis/compare/v1.1.0...v1.2.0
