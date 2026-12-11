@@ -46,6 +46,14 @@ speakers. The code and documentation are in English.
 - **Change alerts:** a notification when a new exam appears, or when an exam's date, time,
   room or seat changes
 
+### Class schedule
+
+- **Today's classes:** the *Ödevler ve Sınavlar* page shows today's classes from *Ders Programı*,
+  with the room and the class going on now marked *şimdi*. After the last class it shows the next day with classes.
+- **Next class in the popup:** one line such as *Sonraki ders: 13:00 · Web Programlama · Derslik 1102*
+- Read during sync, or when you open *Ders Programı*. SABİS lists every class meeting of the term by date,
+  so holidays and make-up classes are right too.
+
 ### Inside SABİS
 
 - **Menu item:** *Ödevler ve Sınavlar* is added to SABİS's left menu, right under *Sınav Takvimi*
@@ -88,7 +96,7 @@ After the first sync, the list keeps itself up to date whenever you use SABİS.
 
 | File | Role |
 |---|---|
-| `content.js` | Runs on SABİS pages. Reads the *Ödevler* tables and the *Sınav Takvimi*; on sync, loads each course's homework view the same way the SABİS page does, then the exam calendar. Adds the *Ödevler ve Sınavlar* menu item and its page. |
+| `content.js` | Runs on SABİS pages. Reads the *Ödevler* tables, the *Sınav Takvimi* and the *Ders Programı*; on sync, loads each course's homework view the same way the SABİS page does, then the exam calendar and the class schedule. Adds the *Ödevler ve Sınavlar* menu item and its page. |
 | `list-view.js` / `list-view.css` | The list in the popup, plus the helpers the SABİS page shares with it. |
 | `page-view.js` / `page-view.css` | The *Ödevler ve Sınavlar* page inside SABİS, and the `.ics` export. It is drawn in a shadow root, so SABİS's styles and the extension's never mix. |
 | `background.js` | Service worker. Updates the badge, sends reminders and new-homework alerts, and every 15 minutes asks an open SABİS tab to sync if the last sync is over 3 hours old. |
@@ -137,7 +145,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - [x] Automatic sync and new homework alerts
 - [x] Calendar view and "Add to calendar" (.ics)
 - [x] Exam change alerts
-- [ ] Today's classes from *Ders Programı*
+- [x] Today's classes from *Ders Programı*
 - [ ] Course average calculator
 - [ ] GPA "what-if" calculator on the transcript
 - [ ] Settings to turn each feature on or off
