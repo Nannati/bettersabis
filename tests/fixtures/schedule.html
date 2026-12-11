@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Made-up "Ders Programı" page: same script structure as SABİS, invented data. -->
+<html lang="tr">
+<head><style>.fc-event { pointer-events: none; }</style></head>
+<body>
+<div id="kt_calendar"></div>
+<script>
+  var calendar = new FullCalendar.Calendar(calendarEl, {
+    locale: 'tr',
+    defaultView: 'timeGridWeek',
+    events: [
+
+        {
+            title: 'ABC123 - ÖRNEK DERS',
+            start: '2026-09-21T09:00:00',
+            end: '2026-09-21T12:00:00',
+            className: "fc-event-success",
+            description: 'Derslik 1102 - ÖRNEK KAMPÜS/ÖRNEK FAKÜLTESİ/Örnek Blok/Derslik 1102'
+        },
+
+        {
+            title: 'XYZ200 - İKİNCİ DERS',
+            start: '2026-09-23T15:00:00',
+            end: '2026-09-23T17:00:00',
+            className: "fc-event-success",
+            description: 'Prof. Dr. O\'Neil Ofisi - Ofis'
+        },
+
+        {
+            title: 'Kulüp Saati',
+            start: '2026-09-25T13:00:00',
+            className: "fc-event-success",
+            description: 'Konferans Salonu'
+        },
+    ],
+    eventRender: function (info) {}
+  });
+</script>
+</body>
+</html>

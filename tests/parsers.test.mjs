@@ -99,3 +99,22 @@ test('exam calendar: every exam with time, place and seat', () => {
 test('parseExams returns null on other pages', () => {
   assert.equal(parseExams(parseDocument(read('./fixtures/homework.html'))), null);
 });
+
+test('class schedule (Ders Programı) is read from the calendar script', () => {
+  const { parseSchedule } = window.__sabisDeadlines;
+  const list = parseSchedule(read('./fixtures/schedule.html'));
+  assert.equal(list.length, 3);
+  assert.deepEqual(list[0], {
+    id: `class|ABC123|${local(2026, 9, 21, 9)}`,
+    code: 'ABC123',
+    title: 'ÖRNEK DERS',
+    start: local(2026, 9, 21, 9),
+    end: local(2026, 9, 21, 12),
+    room: 'Derslik 1102',
+    place: 'ÖRNEK KAMPÜS/ÖRNEK FAKÜLTESİ/Örnek Blok/Derslik 1102',
+  });
+  assert.equal(list[1].room, "Prof. Dr. O'Neil Ofisi"); // escaped quote
+  assert.deepEqual([list[2].code, list[2].title, list[2].end, list[2].place],
+    ['', 'Kulüp Saati', local(2026, 9, 25, 13), '']); // no code, no end time
+  assert.equal(parseSchedule(read('./fixtures/exams.html')), null); // other pages: no schedule
+});

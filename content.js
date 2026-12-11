@@ -155,8 +155,55 @@
     return out;
   }
 
+  // Ders Programı: SABİS builds its calendar from a list of events in a script on the page,
+  // one per class meeting with its real date, for the whole term:
+  //   { title: 'ABC123 - ÖRNEK DERS', start: '2026-09-21T09:00:00', end: '2026-09-21T12:00:00',
+  //     description: 'Derslik 1102 - KAMPÜS/FAKÜLTE/Derslik 1102' }
+  // Reads that list from the page's HTML text. Returns null when the page has no such list.
+  const QUOTED = String.raw`(['"])((?:\\.|(?!\1)[^\\])*)\1`;
+
+  function scriptField(block, name) {
+    const m = new RegExp(String.raw`\b${name}\s*:\s*${QUOTED}`).exec(block);
+    return m ? m[2].replace(/\\(.)/g, '$1') : '';
+  }
+
+  function parseLocalIso(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null;
+  }
+
+  function parseSchedule(html) {
+    const list = /\bevents\s*:\s*\[/g;
+    if (!list.exec(html)) return null;
+    const block = /\s*,?\s*(\{[^{}]*\})/y;
+    block.lastIndex = list.lastIndex;
+    const out = [];
+    let m;
+    while ((m = block.exec(html))) {
+      const start = parseLocalIso(scriptField(m[1], 'start'));
+      if (start == null) continue;
+      const end = parseLocalIso(scriptField(m[1], 'end')) ?? start;
+      const title = norm(scriptField(m[1], 'title'));
+      const desc = norm(scriptField(m[1], 'description'));
+      const t = /^(\S+)\s+-\s+(.+)$/.exec(title);
+      const cut = desc.indexOf(' - ');
+      out.push({
+        id: `class|${t ? t[1] : title}|${start}`,
+        code: t ? t[1] : '',
+        title: t ? t[2] : title,
+        start,
+        end,
+        room: cut >= 0 ? desc.slice(0, cut) : desc,
+        place: cut >= 0 ? desc.slice(cut + 3) : '',
+      });
+    }
+    return out;
+  }
+
   // Exposed for testing outside the extension.
-  const api = { parseTrDate, parseCourseInfo, parseHomework, parseExams, splitCourse, grupIdFromPath };
+  const api = {
+    parseTrDate, parseCourseInfo, parseHomework, parseExams, parseSchedule, splitCourse, grupIdFromPath,
+  };
   if (typeof window !== 'undefined') window.__sabisDeadlines = api;
 
   const inExtension = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
@@ -189,6 +236,10 @@
   }
 
   // The exam calendar always lists every exam, so it replaces the saved list.
+  async function saveSchedule(list) {
+    await chrome.storage.local.set({ schedule: list, scheduleUpdated: Date.now() });
+  }
+
   async function saveExams(list) {
     const exams = {};
     for (const e of list) exams[e.id] = e;
@@ -216,6 +267,13 @@
   }
 
   // ...and when you open the Sınav Takvimi page, save the exams.
+  // ...and when you open Ders Programı, save the class schedule.
+  function watchProgramPage() {
+    if (!/^\/Program/i.test(location.pathname)) return;
+    const list = parseSchedule(document.documentElement.innerHTML);
+    if (list) saveSchedule(list).catch(() => {});
+  }
+
   function watchExamPage() {
     if (!/^\/Sinav\/Takvim/i.test(location.pathname)) return;
     const list = parseExams(document);
@@ -295,6 +353,15 @@
     if (!results.length && exams === null) throw new Error(t('errorNoHomework'));
     if (results.length) await saveCourses(results, true);
     if (exams !== null) await saveExams(exams);
+
+    // The class schedule is a bonus: if it can't be read, the sync still counts.
+    try {
+      const res = await fetch('/Program', { credentials: 'same-origin' });
+      const schedule = res.ok ? parseSchedule(await res.text()) : null;
+      if (schedule) await saveSchedule(schedule);
+    } catch {
+      // keep the schedule saved last time
+    }
     return {
       courses: results.length,
       assignments: results.reduce((n, r) => n + r.assignments.length, 0),
@@ -425,6 +492,7 @@
 
   watchCoursePage();
   watchExamPage();
+  watchProgramPage();
   watchMenuPage();
   setTimeout(maybeAutoSync, 2000); // let the SABİS page finish loading first
 })();
