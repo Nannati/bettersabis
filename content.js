@@ -303,6 +303,92 @@
     };
   }
 
+  // 3) "Ödevler ve Sınavlar" in SABİS's left menu, right under Sınav Takvimi. It opens the
+  //    same list as the popup, as a page inside SABİS (address ends in #bettersabis).
+  //    It is drawn in a shadow root, so SABİS's styles and ours never mix.
+  const PAGE_HASH = '#bettersabis';
+  let pageShown = false;
+
+  function addMenuItem() {
+    if (document.getElementById('bettersabis-menu')) return;
+    const examLink = document.querySelector('#kt_aside_menu a.menu-link[href$="/Sinav/Takvim"]');
+    const after = examLink && examLink.closest('li.menu-item');
+    const nav = after ? after.parentElement : document.querySelector('#kt_aside_menu .menu-nav');
+    if (!nav) return;
+
+    const li = document.createElement('li');
+    li.className = 'menu-item';
+    li.id = 'bettersabis-menu';
+    li.innerHTML =
+      `<a href="/${PAGE_HASH}" class="menu-link">` +
+      '<i class="menu-icon flaticon2-layers"></i><span class="menu-text"></span>' +
+      '<span class="menu-label" hidden><span class="label label-rounded label-danger"></span></span></a>';
+    li.querySelector('.menu-text').textContent = t('menuTitle');
+    li.querySelector('a').addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // new tab: let the link work
+      e.preventDefault();
+      if (location.hash !== PAGE_HASH) location.hash = PAGE_HASH;
+      else showPage();
+    });
+    if (after) after.after(li);
+    else nav.append(li);
+    updateMenuBadge();
+  }
+
+  // The small number next to the menu item: open items due within 3 days, like the toolbar badge.
+  async function updateMenuBadge() {
+    const label = document.querySelector('#bettersabis-menu .menu-label');
+    if (!label) return;
+    const n = BetterSabisList.countDueSoon(await BetterSabisList.readState(), 3);
+    label.hidden = n === 0;
+    label.firstElementChild.textContent = String(n);
+    label.title = t('menuBadgeTitle', n);
+  }
+
+  function showPage() {
+    if (pageShown) return;
+    const area =
+      document.querySelector('#kt_content > .d-flex > .container-fluid') ||
+      document.getElementById('kt_content');
+    if (!area) return;
+    pageShown = true;
+
+    document.querySelectorAll('#kt_aside_menu .menu-item-active').forEach((li) => li.classList.remove('menu-item-active'));
+    document.getElementById('bettersabis-menu')?.classList.add('menu-item-active');
+    document.title = `${t('menuTitle')} | SABİS`;
+
+    const host = document.createElement('div');
+    host.id = 'bettersabis-page';
+    host.style.visibility = 'hidden'; // until our stylesheet has loaded
+    const root = host.attachShadow({ mode: 'open' });
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = chrome.runtime.getURL('list-view.css');
+    css.onload = css.onerror = () => { host.style.visibility = ''; };
+    root.append(css);
+    area.replaceChildren(host);
+
+    BetterSabisList.mount(root, {
+      variant: 'page',
+      title: t('menuTitle'),
+      showOpenSabis: false,
+      open: (url) => { location.href = url; },
+      sync: async () => ({ ok: true, ...(await syncAll()) }),
+    });
+  }
+
+  function watchMenuPage() {
+    addMenuItem();
+    if (location.hash === PAGE_HASH) showPage();
+    window.addEventListener('hashchange', () => {
+      if (location.hash === PAGE_HASH) showPage();
+      else if (pageShown) location.reload(); // back to the SABİS page that was there
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && (changes.assignments || changes.exams || changes.done)) updateMenuBadge();
+    });
+  }
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg && msg.type === 'sabis-sync') {
       syncAll().then(
@@ -315,4 +401,5 @@
 
   watchCoursePage();
   watchExamPage();
+  watchMenuPage();
 })();

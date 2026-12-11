@@ -4,15 +4,26 @@
   "version": "1.2.1",
   "description": "__MSG_extDescription__",
   "default_locale": "tr",
-  "permissions": ["storage", "alarms", "notifications"],
-  "host_permissions": ["https://obs.sabis.sakarya.edu.tr/*"],
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://obs.sabis.sakarya.edu.tr/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://obs.sabis.sakarya.edu.tr/*"],
-      "js": ["content.js"],
+      "matches": [
+        "https://obs.sabis.sakarya.edu.tr/*"
+      ],
+      "js": [
+        "list-view.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
@@ -31,5 +42,15 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "list-view.css"
+      ],
+      "matches": [
+        "https://obs.sabis.sakarya.edu.tr/*"
+      ]
+    }
+  ]
 }
