@@ -69,6 +69,11 @@ Unofficial; not affiliated with Sakarya University.
 
 **Icon:** `icons/icon128.png`
 
+**Small promo tile (440×280):** `docs/store/promo-tile-440x280.png`
+
+Upload the screenshots to both *Localized screenshots* (Turkish) and *Global screenshots*.
+No promo video and no marquee tile.
+
 ## Privacy practices
 
 **Single purpose:**
