@@ -6,6 +6,7 @@
 (() => {
   const {
     t, LOCALE, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency, dayGroup, startOfDay, timeAgo, el, pad,
+    classDay, clockTime,
   } = BetterSabisList.util;
 
   const ICON = {
@@ -63,6 +64,10 @@
               <span><i class="e"></i><span data-i18n="filterExams"></span></span>
               <span><i class="x"></i><span data-i18n="legendDone"></span></span>
             </div>
+          </section>
+          <section class="card side-card classes-card">
+            <h2><span class="classes-title" data-i18n="classesToday"></span><a class="more" href="/Program" data-i18n="openProgram"></a></h2>
+            <div class="classes"></div>
           </section>
           <section class="card side-card">
             <h2 data-i18n="changesTitle"></h2>
@@ -363,6 +368,38 @@
       }
     }
 
+    function renderClasses() {
+      const box = q('.classes');
+      box.replaceChildren();
+      if (!state.schedule) {
+        q('.classes-title').textContent = t('classesToday');
+        box.append(el('p', 'feed-empty', t('classesUnknown')));
+        return;
+      }
+      const day = classDay(state.schedule);
+      if (!day) {
+        q('.classes-title').textContent = t('classesToday');
+        box.append(el('p', 'feed-empty', t('classesNoneLeft')));
+        return;
+      }
+      q('.classes-title').textContent = day.title;
+      const now = Date.now();
+      for (const c of day.classes) {
+        const status = c.end <= now ? 'past' : c.start <= now ? 'now' : '';
+        const row = el('div', `class ${status}`);
+        const time = el('time', null, clockTime(c.start));
+        time.append(el('small', null, clockTime(c.end)));
+        const body = el('div', 'class-body');
+        body.append(el('div', 'class-title', BetterSabisList.titleCase(c.title)));
+        const meta = el('div', 'class-meta', [c.code, c.room].filter(Boolean).join(' · '));
+        if (status === 'now') meta.append(el('b', null, ` · ${t('classNowShort')}`));
+        body.append(meta);
+        if (c.place) body.title = c.place;
+        row.append(time, body);
+        box.append(row);
+      }
+    }
+
     function renderFeed() {
       const feed = q('.feed');
       feed.replaceChildren();
@@ -412,6 +449,7 @@
       renderFilters(open);
       renderList(all, tags);
       renderCalendar(all);
+      renderClasses();
       renderFeed();
     }
 
@@ -429,6 +467,7 @@
         row.querySelector('.pill').textContent = countdown(left, row.dataset.kind);
       });
       app.querySelectorAll('[data-cd]').forEach((v) => { v.textContent = countdown(+v.dataset.cd - Date.now()); });
+      if (new Date().getSeconds() === 0) renderClasses(); // move the "şimdi" mark along
       if (needsRender) render();
     }
     const timer = setInterval(tick, 1000);
@@ -485,7 +524,7 @@
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !app.isConnected) return;
-      if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.changes) load();
+      if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.changes || changes.schedule) load();
     });
     chrome.storage.local.get('uiFilter').then(({ uiFilter }) => {
       if (uiFilter) filter = uiFilter;

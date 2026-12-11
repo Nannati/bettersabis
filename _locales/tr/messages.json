@@ -83,6 +83,30 @@
     "placeholders": { "t": { "content": "$1" } }
   },
 
+  "classesToday": { "message": "Bugünkü dersler" },
+  "classesTomorrow": { "message": "Yarınki dersler" },
+  "classesOn": {
+    "message": "$DAY$ dersleri",
+    "placeholders": { "day": { "content": "$1" } }
+  },
+  "classesUnknown": { "message": "Ders programı henüz okunmadı. Güncelle'ye basın veya Ders Programı sayfasını açın." },
+  "classesNoneLeft": { "message": "Bu dönem için kalan ders yok." },
+  "openProgram": { "message": "Ders Programı →" },
+  "classNowShort": { "message": "şimdi" },
+  "classNowPrefix": { "message": "Şimdi derste" },
+  "classNow": {
+    "message": "Şimdi derste: $NAME$ · $ROOM$ · bitiş $END$",
+    "placeholders": { "name": { "content": "$1" }, "room": { "content": "$2" }, "end": { "content": "$3" } }
+  },
+  "classNext": {
+    "message": "Sonraki ders: $WHEN$ · $NAME$ · $ROOM$",
+    "placeholders": { "when": { "content": "$1" }, "name": { "content": "$2" }, "room": { "content": "$3" } }
+  },
+  "tomorrowAt": {
+    "message": "Yarın $TIME$",
+    "placeholders": { "time": { "content": "$1" } }
+  },
+
   "syncButton": { "message": "Güncelle" },
   "syncButtonTitle": { "message": "Tüm derslerin ödevlerini ve sınav takvimini getir" },
   "loading": { "message": "Yükleniyor…" },

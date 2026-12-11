@@ -37,6 +37,7 @@
       </div>
       <button class="sync" data-i18n-title="syncButtonTitle">${ICONS.sync}<span data-i18n="syncButton"></span></button>
     </header>
+    <div class="next-class" hidden></div>
     <nav class="filters" role="tablist">
       <button data-filter="all" data-i18n="filterAll" role="tab"></button>
       <button data-filter="hw" data-i18n="filterHomework" role="tab"></button>
@@ -144,6 +145,39 @@
     return [...hw, ...exams];
   }
 
+  // ---- Class schedule (Ders Programı) ----
+
+  const clockTime = (ts) => new Date(ts).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  const shortDay = (ts) => {
+    const d = new Date(ts);
+    return `${d.toLocaleDateString(LOCALE, { weekday: 'short' })} ${d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}`;
+  };
+
+  // The day to show: today while a class is still ahead or going on, otherwise the next
+  // day that has classes. Returns { day, classes, title } or null when none are left.
+  function classDay(schedule, now = Date.now()) {
+    const ahead = (schedule || []).filter((c) => c.end > now).sort((a, b) => a.start - b.start);
+    if (!ahead.length) return null;
+    const day = startOfDay(ahead[0].start);
+    const classes = (schedule || []).filter((c) => startOfDay(c.start) === day).sort((a, b) => a.start - b.start);
+    const diff = Math.round((day - startOfDay(now)) / DAY);
+    const title = diff === 0 ? t('classesToday') : diff === 1 ? t('classesTomorrow') : t('classesOn', shortDay(day));
+    return { day, classes, title };
+  }
+
+  // One line about the class going on now, or the next one.
+  function nextClassLine(schedule, now = Date.now()) {
+    const ahead = (schedule || []).filter((c) => c.end > now).sort((a, b) => a.start - b.start);
+    const c = ahead[0];
+    if (!c) return '';
+    const name = titleCase(c.title);
+    if (c.start <= now) return t('classNow', name, c.room, clockTime(c.end));
+    const diff = Math.round((startOfDay(c.start) - startOfDay(now)) / DAY);
+    const when = diff === 0 ? clockTime(c.start)
+      : diff === 1 ? t('tomorrowAt', clockTime(c.start)) : `${shortDay(c.start)} ${clockTime(c.start)}`;
+    return t('classNext', when, name, c.room);
+  }
+
   // Open homework and exams due within `days` days (used for badges).
   function countDueSoon(state, days) {
     const now = Date.now();
@@ -151,8 +185,9 @@
   }
 
   async function readState() {
-    const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'lastSync', 'changes']);
+    const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'lastSync', 'changes', 'schedule']);
     return {
+      schedule: s.schedule || null,
       changes: s.changes || [],
       assignments: s.assignments || {},
       exams: s.exams || {},
@@ -288,6 +323,12 @@
       else pastEl.replaceChildren();
 
       q('.last-sync').textContent = state.lastSync ? t('lastSync', timeAgo(state.lastSync)) : t('neverSynced');
+
+      const line = nextClassLine(state.schedule);
+      const nc = q('.next-class');
+      nc.hidden = !line;
+      nc.textContent = line;
+      nc.classList.toggle('now', line.startsWith(t('classNowPrefix')));
     }
 
     // Update countdowns every second; rebuild only when an item changes colour or group.
@@ -372,7 +413,7 @@
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !app.isConnected) return;
-      if (changes.assignments || changes.exams || changes.done || changes.lastSync) load();
+      if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.schedule) load();
     });
 
     chrome.storage.local.get('uiFilter').then(({ uiFilter }) => {
@@ -387,6 +428,6 @@
     mount, readState, countDueSoon, titleCase,
     // Shared helpers for the page inside SABİS (page-view.js).
     util: { t, LOCALE, SABIS, EXAM_CALENDAR, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency,
-      dayGroup, startOfDay, timeAgo, el, pad },
+      dayGroup, startOfDay, timeAgo, el, pad, classDay, clockTime },
   };
 })();

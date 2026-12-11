@@ -117,6 +117,24 @@
 .sync:disabled svg { animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* The class going on now, or the next one */
+
+.next-class {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -2px 16px 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 12px;
+}
+.next-class::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--faint); }
+.next-class.now { color: var(--text); }
+.next-class.now::before { background: var(--ok); }
+.next-class[hidden] { display: none; }
+
 /* Filters (segmented control) */
 
 .filters {
