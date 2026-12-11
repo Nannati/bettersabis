@@ -62,7 +62,7 @@
     return s.toLocaleLowerCase('tr-TR').replace(/[^\s/]+/g, (w) => {
       const isFirst = first;
       first = false;
-      if (/^[ivx]{1,4}$/.test(w) && !isFirst) return w.toLocaleUpperCase('tr-TR'); // III, IV
+      if (/^[iıvx]{1,4}$/.test(w) && !isFirst) return w.replace(/[iı]/g, 'I').toUpperCase(); // III, IV (not İİİ)
       if (!isFirst && SMALL_WORDS.has(w)) return w;
       return w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1);
     });
