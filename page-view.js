@@ -78,8 +78,6 @@
       </div>
     </div>`;
 
-  const RECENT = 3 * DAY; // how long an item keeps its "Yeni" / "Yer değişti" tag
-
   const fmtDate = (ts) => {
     const d = new Date(ts);
     return `${d.toLocaleDateString(LOCALE, { weekday: 'short' })} ${d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}`;
@@ -92,7 +90,9 @@
   const icsDate = (ts) => new Date(ts).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const icsText = (s) => String(s || '').replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
 
-  function buildIcs(list) {
+  // list: homework and exams (items). classes: the term's classes from Ders Programı,
+  // added without a reminder (a reminder a day before every class would be too much).
+  function buildIcs(list, classes = []) {
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BetterSABIS//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
       `X-WR-CALNAME:${icsText(t('menuTitle'))}`];
     const stamp = icsDate(Date.now());
@@ -107,6 +107,15 @@
       if (it.kind === 'exam') lines.push(`LOCATION:${icsText([it.where, it.seat && t('seat', it.seat)].filter(Boolean).join(', '))}`);
       if (it.url) lines.push(`URL:${it.url}`);
       lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(summary)}`, 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT');
+    }
+    for (const c of classes) {
+      const place = (c.place || '').split('/').pop();
+      lines.push('BEGIN:VEVENT', `UID:${icsText(c.id)}@bettersabis`, `DTSTAMP:${stamp}`,
+        `DTSTART:${icsDate(c.start)}`, `DTEND:${icsDate(c.end || c.start + 50 * 60e3)}`,
+        `SUMMARY:${icsText(BetterSabisList.titleCase(c.title))}`,
+        `DESCRIPTION:${icsText([c.code, t('icsClassNote')].filter(Boolean).join(' · '))}`,
+        `LOCATION:${icsText([c.room, place && place !== c.room ? BetterSabisList.titleCase(place) : ''].filter(Boolean).join(', '))}`,
+        'CATEGORIES:' + icsText(t('icsClassCategory')), 'TRANSP:OPAQUE', 'END:VEVENT');
     }
     lines.push('END:VCALENDAR');
     return lines.map(fold).join('\r\n') + '\r\n';
@@ -133,8 +142,8 @@
     return out.join('\r\n');
   }
 
-  function downloadIcs(list) {
-    const blob = new Blob([buildIcs(list)], { type: 'text/calendar;charset=utf-8' });
+  function downloadIcs(list, classes) {
+    const blob = new Blob([buildIcs(list, classes)], { type: 'text/calendar;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'sabis-odevler-sinavlar.ics';
@@ -164,18 +173,7 @@
     month.setDate(1);
     month.setHours(0, 0, 0, 0);
 
-    // The latest change per item, if recent: drives the small tags in the table.
-    function recentTags() {
-      const tags = {};
-      const now = Date.now();
-      for (const c of state.changes) {
-        if (now - c.at > RECENT || tags[c.id]) continue;
-        tags[c.id] = c.kind === 'exam-place' ? ['amber', t('tagMoved')]
-          : c.kind === 'exam-time' ? ['amber', t('tagRescheduled')]
-            : ['green', t('tagNew')];
-      }
-      return tags;
-    }
+    const recentTags = () => BetterSabisList.util.recentTags(state.changes);
 
     function matches(it) {
       if (filter !== 'all' && it.kind !== filter) return false;
@@ -524,9 +522,10 @@
     q('.ics').addEventListener('click', () => {
       const now = Date.now();
       const upcoming = items(state).filter((it) => !it.done && it.at > now);
-      if (!upcoming.length) { setStatus(t('icsNothing'), 'error'); return; }
-      downloadIcs(upcoming);
-      setStatus(t('icsDone', upcoming.length), 'ok');
+      const classes = (state.schedule || []).filter((c) => (c.end || c.start) > now);
+      if (!upcoming.length && !classes.length) { setStatus(t('icsNothing'), 'error'); return; }
+      downloadIcs(upcoming, classes);
+      setStatus(classes.length ? t('icsDoneClasses', upcoming.length, classes.length) : t('icsDone', upcoming.length), 'ok');
     });
     q('.past-toggle').addEventListener('click', () => { showPast = !showPast; render(); });
     q('.search input').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
