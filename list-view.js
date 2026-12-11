@@ -13,6 +13,12 @@
   const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
   const LOCALE = t('dateLocale'); // date format follows the language file
 
+  // When the extension is reloaded or updated while a SABİS tab is open, the old copy in
+  // that tab loses its connection to Chrome and every chrome.* call throws. Then we stop
+  // and ask for a page reload. The text is read now, while it still can be.
+  const alive = () => !!(chrome.runtime && chrome.runtime.id);
+  const UPDATED_TEXT = t('extensionUpdated');
+
   const ICONS = {
     check: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     exam: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v2M12 2.5v2M2.5 6.5h11M3.5 4h9a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -286,6 +292,7 @@
     let lastDay = startOfDay(Date.now());
     function tick() {
       if (!app.isConnected) { clearInterval(timer); return; }
+      if (!alive()) { clearInterval(timer); setStatus(UPDATED_TEXT, 'error'); return; }
       let needsRender = startOfDay(Date.now()) !== lastDay;
       lastDay = startOfDay(Date.now());
       app.querySelectorAll('.upcoming .row').forEach((row) => {
@@ -304,6 +311,7 @@
     }
 
     async function toggleDone(id) {
+      if (!alive()) { setStatus(UPDATED_TEXT, 'error'); return; }
       const done = { ...state.done };
       if (done[id]) delete done[id];
       else done[id] = Date.now();
@@ -318,6 +326,7 @@
     }
 
     async function sync() {
+      if (!alive()) { setStatus(UPDATED_TEXT, 'error'); return; }
       const btn = q('.sync');
       btn.disabled = true;
       setStatus(t('statusSyncing'), 'busy');
@@ -354,7 +363,7 @@
     app.querySelectorAll('.filters button').forEach((b) => {
       b.addEventListener('click', () => {
         filter = b.dataset.filter;
-        chrome.storage.local.set({ uiFilter: filter });
+        if (alive()) chrome.storage.local.set({ uiFilter: filter });
         render();
       });
     });

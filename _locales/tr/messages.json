@@ -70,6 +70,7 @@
   "statusSyncing": { "message": "Ödevler ve sınav takvimi okunuyor…" },
   "statusOpenedSabis": { "message": "SABİS açıldı. Gerekirse giriş yapın, sonra tekrar Güncelle'ye basın." },
   "statusReloadTab": { "message": "SABİS sekmesini yenileyin (F5), sonra tekrar Güncelle'ye basın." },
+  "extensionUpdated": { "message": "BetterSABIS güncellendi. Sayfayı yenileyin (F5)." },
   "statusFailed": { "message": "Güncelleme başarısız oldu." },
   "statusSynced": {
     "message": "$COURSES$ ders · $COUNT$ ödev · $EXAMS$ sınav güncellendi",

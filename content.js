@@ -347,6 +347,10 @@
 
   function showPage() {
     if (pageShown) return;
+    if (!(chrome.runtime && chrome.runtime.id)) {
+      location.reload(); // the extension was updated: the reloaded page runs the new copy
+      return;
+    }
     const area =
       document.querySelector('#kt_content > .d-flex > .container-fluid') ||
       document.getElementById('kt_content');
