@@ -1,6 +1,7 @@
 // BetterSABIS — background service worker.
-// Keeps the toolbar badge up to date and shows a reminder 24 hours before
-// a homework deadline or an exam.
+// Keeps the toolbar badge up to date, shows a reminder 24 hours before a homework
+// deadline or an exam, tells you about new homework, and asks an open SABİS tab to
+// sync now and then.
 
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';
 const DAY = 24 * 60 * 60 * 1000;
@@ -74,6 +75,39 @@ async function refresh() {
   if (changed) await chrome.storage.local.set({ notified });
 }
 
+// New homework: after a sync, compare the saved homework with what was there before.
+// Only courses that were already known count, so the very first sync stays quiet.
+function notifyNewHomework(change, coursesChange) {
+  const before = change.oldValue || {};
+  const after = change.newValue || {};
+  const known = (coursesChange && coursesChange.oldValue) || {};
+  const now = Date.now();
+  const fresh = Object.values(after).filter(
+    (a) => !before[a.id] && known[a.grupId] && a.end > now
+  );
+  if (!fresh.length) return;
+
+  if (fresh.length > 3) {
+    chrome.notifications.create('new|many', {
+      type: 'basic',
+      iconUrl: 'icons/icon128.png',
+      title: t('notifyNewManyTitle', fresh.length),
+      message: fresh.map((a) => `${a.code ? a.code + ' · ' : ''}${a.title}`).join('\n'),
+      priority: 1,
+    });
+    return;
+  }
+  for (const a of fresh) {
+    chrome.notifications.create(`new|${a.id}`, {
+      type: 'basic',
+      iconUrl: 'icons/icon128.png',
+      title: t('notifyNewTitle', a.title),
+      message: `${a.code ? a.code + ' · ' : ''}${a.courseName || ''}\n${t('notifyDeadline', formatWhen(a.end))}`,
+      priority: 1,
+    });
+  }
+}
+
 // Auto sync: the content script in an open SABİS tab does the work (it decides itself
 // whether the last sync is old enough), because only there is the user logged in.
 async function askForAutoSync() {
@@ -96,13 +130,18 @@ chrome.alarms.onAlarm.addListener((a) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && (changes.assignments || changes.exams || changes.done)) refresh();
+  if (area !== 'local') return;
+  if (changes.assignments) notifyNewHomework(changes.assignments, changes.courses);
+  if (changes.assignments || changes.exams || changes.done) refresh();
 });
 
 chrome.notifications.onClicked.addListener(async (id) => {
   const { assignments = {} } = await chrome.storage.local.get('assignments');
-  const a = assignments[id];
-  const url = id.startsWith('exam-') ? `${SABIS}/Sinav/Takvim` : (a && a.url) || `${SABIS}/Ders`;
+  const key = id.replace(/^new\|/, '');
+  const a = assignments[key];
+  let url = (a && a.url) || `${SABIS}/Ders`;
+  if (key.startsWith('exam-')) url = `${SABIS}/Sinav/Takvim`;
+  if (id === 'new|many') url = `${SABIS}/#bettersabis`;
   chrome.tabs.create({ url });
   chrome.notifications.clear(id);
 });

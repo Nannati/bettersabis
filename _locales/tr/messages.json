@@ -94,6 +94,14 @@
     "message": "Son teslim: $WHEN$",
     "placeholders": { "when": { "content": "$1" } }
   },
+  "notifyNewTitle": {
+    "message": "Yeni ödev: $TITLE$",
+    "placeholders": { "title": { "content": "$1" } }
+  },
+  "notifyNewManyTitle": {
+    "message": "$N$ yeni ödev",
+    "placeholders": { "n": { "content": "$1" } }
+  },
   "notifyExamTitle": {
     "message": "Sınava 24 saatten az kaldı: $TITLE$",
     "placeholders": { "title": { "content": "$1" } }
