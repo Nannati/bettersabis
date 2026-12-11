@@ -1,7 +1,7 @@
 {
   "extName": { "message": "BetterSABIS" },
   "dateLocale": { "message": "tr-TR", "description": "Locale used to format dates and times." },
-  "extDescription": { "message": "SABİS için ek özellikler: tüm derslerin ödev teslim tarihleri ve sınavları, geri sayımla birlikte tek bir listede." },
+  "extDescription": { "message": "SABİS için resmi olmayan eklenti: tüm ödevler, sınavlar ve kısa sınavlar geri sayımla tek listede; yeni ödev ve sınav uyarıları." },
 
   "menuTitle": { "message": "Ödevler ve Sınavlar", "description": "Item added to SABİS's left menu, and the title of its page." },
   "menuBadgeTitle": {

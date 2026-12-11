@@ -136,10 +136,21 @@ The page parsers have tests that run with Node.js 20 or newer:
 npm test
 ```
 
+To package it for the Chrome Web Store (creates `dist/bettersabis-<version>.zip` with only the
+files the extension uses):
+
+```bash
+npm run build
+```
+
+The store listing texts and screenshots are in [`docs/store/`](docs/store/listing.md).
+
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
 (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 
 ## Privacy
+
+Full policy: [PRIVACY.md](PRIVACY.md) (Turkish and English).
 
 - The extension only runs on `obs.sabis.sakarya.edu.tr` and the exam site `esinav.sabis.sakarya.edu.tr`.
 - On the exam site it only reads the pages you open yourself. It never opens, starts or clicks anything there.
@@ -157,6 +168,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - [x] Calendar view and "Add to calendar" (.ics)
 - [x] Exam change alerts
 - [x] Today's classes from *Ders Programı*
+- [x] Quizzes (*kısa sınav*) and classes in the calendar export
 - [ ] Course average calculator
 - [ ] GPA "what-if" calculator on the transcript
 - [ ] Settings to turn each feature on or off
