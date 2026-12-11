@@ -3,6 +3,8 @@
 // deadline or an exam, tells you about new homework, and asks an open SABİS tab to
 // sync now and then.
 
+importScripts('quiz.js');
+
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';
 const DAY = 24 * 60 * 60 * 1000;
 const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
@@ -11,8 +13,9 @@ const formatWhen = (ts) => new Date(ts).toLocaleString(t('dateLocale'), {
   day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 });
 
-// Homework and exams as one list of upcoming events; `at` is the deadline or exam start.
-function upcoming(assignments, exams, done, now) {
+// Homework, exams and quizzes as one list of upcoming events; `at` is the deadline,
+// the exam start, or the quiz start (its end while it is open).
+function upcoming(assignments, exams, done, now, quizzes = []) {
   const hw = Object.values(assignments)
     .filter((a) => !done[a.id] && a.end > now)
     .map((a) => ({
@@ -34,7 +37,21 @@ function upcoming(assignments, exams, done, now) {
       ].join('\n'),
       url: `${SABIS}/Sinav/Takvim`,
     }));
-  return [...hw, ...ex];
+  const qz = quizzes
+    .filter((q) => (q.end || q.start) > now && q.start)
+    .map((q) => ({
+      id: q.id,
+      at: BetterSabisQuiz.quizAt(q, now),
+      title: t('notifyQuizTitle', q.name),
+      message: [q.code, t('notifyQuizWhen', formatWhen(q.start), formatWhen(q.end || q.start))].filter(Boolean).join('\n'),
+      url: q.url || `${SABIS}/Ders`,
+    }));
+  return [...hw, ...ex, ...qz];
+}
+
+async function readQuizzes() {
+  const s = await chrome.storage.local.get(['quizzes', 'quizDates']);
+  return BetterSabisQuiz.joinQuizzes(s.quizzes, s.quizDates);
 }
 
 async function refresh() {
@@ -43,8 +60,10 @@ async function refresh() {
   const exams = s.exams || {};
   const notified = s.notified || {};
   const now = Date.now();
+  const quizzes = await readQuizzes();
+  const quizIds = new Set(quizzes.map((q) => q.id));
 
-  const open = upcoming(assignments, exams, s.done || {}, now);
+  const open = upcoming(assignments, exams, s.done || {}, now, quizzes);
   const soon = open.filter((it) => it.at - now < 3 * DAY);
 
   await chrome.action.setBadgeText({ text: soon.length ? String(soon.length) : '' });
@@ -67,7 +86,7 @@ async function refresh() {
     }
   }
   for (const id of Object.keys(notified)) {
-    if (!assignments[id] && !exams[id]) {
+    if (!assignments[id] && !exams[id] && !quizIds.has(id)) {
       delete notified[id];
       changed = true;
     }
@@ -156,6 +175,24 @@ function notifyExamChanges(change) {
   logChanges(log);
 }
 
+// New quizzes: only in courses whose quizzes were read before, so the first sync stays quiet.
+// A quiz that is known to be over is not announced.
+function notifyNewQuizzes(change, syncedChange) {
+  const before = change.oldValue || {};
+  const known = (syncedChange && syncedChange.oldValue) || {};
+  const now = Date.now();
+  const fresh = Object.values(change.newValue || {})
+    .filter((q) => !before[q.key] && known[q.grupId] && !(q.end && q.end < now));
+  if (!fresh.length) return;
+  logChanges(fresh.map((q) => {
+    const { code } = BetterSabisQuiz.splitQuizTitle(q.title);
+    return { kind: 'new-quiz', id: `quiz|${q.key}`, title: q.title, code, when: q.start, at: now };
+  }));
+  for (const q of fresh.slice(0, 3)) {
+    notify(`quiz|${q.key}`, t('notifyNewQuizTitle', q.title), t('notifyNewQuizText'));
+  }
+}
+
 function notify(id, title, message) {
   chrome.notifications.create(id, { type: 'basic', iconUrl: 'icons/icon128.png', title, message, priority: 1 });
 }
@@ -185,7 +222,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.assignments) notifyNewHomework(changes.assignments, changes.courses);
   if (changes.exams) notifyExamChanges(changes.exams);
-  if (changes.assignments || changes.exams || changes.done) refresh();
+  if (changes.quizzes) notifyNewQuizzes(changes.quizzes, changes.quizzesSynced);
+  if (changes.assignments || changes.exams || changes.done || changes.quizzes || changes.quizDates) refresh();
 });
 
 chrome.notifications.onClicked.addListener(async (id) => {
@@ -193,6 +231,10 @@ chrome.notifications.onClicked.addListener(async (id) => {
   const key = id.replace(/^new\|/, '');
   const a = assignments[key];
   let url = (a && a.url) || `${SABIS}/Ders`;
+  if (id.startsWith('quiz|')) {
+    const q = (await readQuizzes()).find((x) => x.id === id);
+    url = (q && q.url) || `${SABIS}/#bettersabis`;
+  }
   if (key.startsWith('exam-') || id.startsWith('chg|')) url = `${SABIS}/Sinav/Takvim`;
   if (id === 'new|many') url = `${SABIS}/#bettersabis`;
   chrome.tabs.create({ url });

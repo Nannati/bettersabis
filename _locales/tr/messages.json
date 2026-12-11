@@ -208,5 +208,19 @@
   "notifyExamWhen": {
     "message": "Sınav: $WHEN$",
     "placeholders": { "when": { "content": "$1" } }
-  }
+  },
+  "quizTag": {"message": "Kısa sınav"},
+  "quizOpenTag": {"message": "Kısa sınav · şu an açık"},
+  "quizOnline": {"message": "Çevrimiçi"},
+  "quizNoDate": {"message": "tarih henüz bilinmiyor"},
+  "quizWindow": {"message": "$A$ – $B$", "placeholders": {"a": {"content": "$1"}, "b": {"content": "$2"}}},
+  "openQuizPage": {"message": "Sınav sayfasını aç"},
+  "undatedTitle": {"message": "Tarihi bilinmeyen kısa sınavlar ($N$)", "placeholders": {"n": {"content": "$1"}}},
+  "undatedHelp": {"message": "Tarihi görmek için sınav sayfasını bir kez açın (sınavı başlatmadan)."},
+  "undatedOpen": {"message": "Sınav sayfasını aç"},
+  "changeNewQuiz": {"message": "Yeni kısa sınav · $T$", "placeholders": {"t": {"content": "$1"}}},
+  "notifyNewQuizTitle": {"message": "Yeni kısa sınav: $T$", "placeholders": {"t": {"content": "$1"}}},
+  "notifyNewQuizText": {"message": "Tarihini görmek için sınav sayfasını açın."},
+  "notifyQuizTitle": {"message": "Kısa sınav: $T$", "placeholders": {"t": {"content": "$1"}}},
+  "notifyQuizWhen": {"message": "$A$ – $B$ arası açık", "placeholders": {"a": {"content": "$1"}, "b": {"content": "$2"}}}
 }

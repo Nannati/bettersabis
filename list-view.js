@@ -46,6 +46,7 @@
     <div class="status" hidden></div>
     <main>
       <div class="upcoming"></div>
+      <div class="undated" hidden></div>
       <button class="toggle-past" hidden>${ICONS.chevron}<span></span></button>
       <div class="past" hidden></div>
     </main>
@@ -139,10 +140,57 @@
         code: e.code || '', course: titleCase(e.title), where, seat: e.seat || '', end: e.end,
         meta: [where, e.seat && t('seat', e.seat)].filter(Boolean).join(' · '),
         metaTitle: [e.code, e.place].filter(Boolean).join(' · '),
-        at: e.start, url: EXAM_CALENDAR, done: false, withTime: e.timeKnown,
+        at: e.start, start: e.start, url: EXAM_CALENDAR, done: false, withTime: e.timeKnown,
       };
     });
-    return [...hw, ...exams];
+    const now = Date.now();
+    const quizzes = quizList(state).filter((q) => q.start).map((q) => {
+      const open = q.start <= now && q.end > now;
+      return {
+        kind: 'exam', quiz: true, id: q.id, title: quizTitle(q.name), tag: t(open ? 'quizOpenTag' : 'quizTag'),
+        code: q.code, course: '', where: t('quizOnline'), seat: '', start: q.start, end: q.end,
+        meta: [q.code, t('quizOnline')].filter(Boolean).join(' · '),
+        at: BetterSabisQuiz.quizAt(q, now), url: q.url, done: false, withTime: true,
+      };
+    });
+    return [...hw, ...exams, ...quizzes];
+  }
+
+  // Quizzes (kısa sınav) from the courses' "Sınavlar" tabs, with dates from the exam site.
+  const quizList = (state) => BetterSabisQuiz.joinQuizzes(state.quizzes, state.quizDates);
+
+  // "İNGİLİZCE III 1. Kısa Sınav" -> "İngilizce III 1. Kısa Sınav"
+  function quizTitle(name) {
+    const m = name.match(/^(.*?)(\s+\d+\.\s.*)$/);
+    return m ? titleCase(m[1]) + m[2] : titleCase(name);
+  }
+
+  // Quizzes with no date yet: their date shows once their page on the exam site is opened.
+  function undatedQuizzes(state) {
+    return quizList(state).filter((q) => !q.start)
+      .map((q) => ({ ...q, title: quizTitle(q.name) }))
+      .sort((a, b) => a.title.localeCompare(b.title, LOCALE));
+  }
+
+  // A small box listing the undated quizzes, each with a link to its page.
+  function renderUndated(target, list, open) {
+    target.hidden = !list.length;
+    target.replaceChildren();
+    if (!list.length) return;
+    const head = el('div', 'undated-head', t('undatedTitle', list.length));
+    head.title = t('undatedHelp');
+    target.append(head, el('p', 'undated-help', t('undatedHelp')));
+    for (const q of list) {
+      const row = el('div', 'undated-row');
+      row.append(el('span', 'undated-name', [q.code, q.title].filter(Boolean).join(' · ')));
+      if (q.url) {
+        const a = el('a', 'undated-link', t('undatedOpen'));
+        a.href = '#';
+        a.addEventListener('click', (e) => { e.preventDefault(); open(q.url); });
+        row.append(a);
+      }
+      target.append(row);
+    }
   }
 
   // ---- Class schedule (Ders Programı) ----
@@ -185,8 +233,10 @@
   }
 
   async function readState() {
-    const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'lastSync', 'changes', 'schedule']);
+    const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'lastSync', 'changes', 'schedule', 'quizzes', 'quizDates']);
     return {
+      quizzes: s.quizzes || {},
+      quizDates: s.quizDates || {},
       schedule: s.schedule || null,
       changes: s.changes || [],
       assignments: s.assignments || {},
@@ -239,7 +289,7 @@
       }
 
       const body = el('div', 'body');
-      body.title = t(it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
+      body.title = t(it.quiz ? 'openQuizPage' : it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
       body.append(el('div', 'title', it.title));
       const meta = el('div', 'meta');
       if (it.tag) {
@@ -312,6 +362,7 @@
       if (!all.length) up.replaceChildren(emptyBox(t('emptyTitle'), t('emptyText')));
       else if (!upcoming.length) up.replaceChildren(emptyBox(t('nothingDue'), t('allCaughtUp')));
       else renderGroups(up, upcoming, true);
+      renderUndated(q('.undated'), filter === 'hw' ? [] : undatedQuizzes(state), options.open);
 
       const toggle = q('.toggle-past');
       toggle.hidden = past.length === 0;
@@ -413,7 +464,8 @@
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !app.isConnected) return;
-      if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.schedule) load();
+      if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.schedule
+        || changes.quizzes || changes.quizDates) load();
     });
 
     chrome.storage.local.get('uiFilter').then(({ uiFilter }) => {
@@ -428,6 +480,6 @@
     mount, readState, countDueSoon, titleCase,
     // Shared helpers for the page inside SABİS (page-view.js).
     util: { t, LOCALE, SABIS, EXAM_CALENDAR, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency,
-      dayGroup, startOfDay, timeAgo, el, pad, classDay, clockTime },
+      dayGroup, startOfDay, timeAgo, el, pad, classDay, clockTime, undatedQuizzes, renderUndated },
   };
 })();

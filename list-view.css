@@ -291,6 +291,23 @@
 }
 .empty b { display: block; margin-bottom: 4px; color: var(--text); font-size: 13.5px; font-weight: 600; }
 
+/* Quizzes without a date yet */
+
+.undated {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  font-size: 12px;
+}
+.undated[hidden] { display: none; }
+.undated-head { font-weight: 600; color: var(--text); }
+.undated-help { margin: 2px 0 6px; color: var(--muted); font-size: 11.5px; }
+.undated-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.undated-name { color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.undated-link { flex: none; color: var(--blue, #1f4fd1); text-decoration: none; font-weight: 550; }
+.undated-link:hover { text-decoration: underline; }
+
 /* Footer */
 
 .app footer {

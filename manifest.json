@@ -10,7 +10,8 @@
     "notifications"
   ],
   "host_permissions": [
-    "https://obs.sabis.sakarya.edu.tr/*"
+    "https://obs.sabis.sakarya.edu.tr/*",
+    "https://esinav.sabis.sakarya.edu.tr/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -21,9 +22,20 @@
         "https://obs.sabis.sakarya.edu.tr/*"
       ],
       "js": [
+        "quiz.js",
         "list-view.js",
         "page-view.js",
         "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://esinav.sabis.sakarya.edu.tr/*"
+      ],
+      "js": [
+        "quiz.js",
+        "esinav.js"
       ],
       "run_at": "document_idle"
     }

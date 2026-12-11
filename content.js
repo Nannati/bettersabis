@@ -83,6 +83,44 @@
     return out;
   }
 
+  // A course's "Sınavlar" tab (POST /Sinav/Grup): online exams and quizzes (kısa sınav)
+  // that teachers set up for the course, with a "Sınava Katıl" link to the exam site.
+  // SABİS often leaves the date columns empty here; then the dates come from the exam
+  // site (esinav.js). Returns null if `root` is not this tab, [] if it has no exams.
+  function parseQuizzes(root, grupId) {
+    const card = findCard(root, 'sınavlar');
+    if (!card) return null;
+    const table = card.querySelector('table');
+    if (!table) return [];
+
+    const headers = [...table.querySelectorAll('thead th, thead td')].map((th) => lower(th.textContent));
+    const col = (name, fallback) => {
+      const i = headers.indexOf(name);
+      return i >= 0 ? i : fallback;
+    };
+    const iName = col('ad', 0);
+    const iStart = col('başlangıç tarihi', -1);
+    const iEnd = col('bitiş tarihi', -1);
+
+    const out = [];
+    for (const tr of table.querySelectorAll('tbody tr')) {
+      const tds = tr.querySelectorAll('td');
+      const title = norm(tds[iName]?.textContent);
+      if (!title) continue;
+      const join = [...tr.querySelectorAll('a[href]')].find((a) => lower(a.textContent).includes('katıl'));
+      const href = join && join.getAttribute('href');
+      out.push({
+        key: window.BetterSabisQuiz.quizKey(title),
+        grupId: String(grupId),
+        title,
+        start: iStart >= 0 && tds[iStart] ? parseTrDate(tds[iStart].textContent) : null,
+        end: iEnd >= 0 && tds[iEnd] ? parseTrDate(tds[iEnd].textContent) : null,
+        url: href && !/^javascript:/i.test(href) ? new URL(href, ORIGIN).href : null,
+      });
+    }
+    return out;
+  }
+
   // "ISE309 WEB PROGRAMLAMA" -> { code: 'ISE309', name: 'WEB PROGRAMLAMA' }
   function splitCourse(text) {
     const m = norm(text).match(/^([A-ZÇĞİÖŞÜ]{2,5}\d{3}[A-Z]?)\s+(.+)$/);
@@ -202,7 +240,7 @@
 
   // Exposed for testing outside the extension.
   const api = {
-    parseTrDate, parseCourseInfo, parseHomework, parseExams, parseSchedule, splitCourse, grupIdFromPath,
+    parseTrDate, parseCourseInfo, parseHomework, parseExams, parseSchedule, parseQuizzes, splitCourse, grupIdFromPath,
   };
   if (typeof window !== 'undefined') window.__sabisDeadlines = api;
 
@@ -235,11 +273,26 @@
     await chrome.storage.local.set(update);
   }
 
-  // The exam calendar always lists every exam, so it replaces the saved list.
+  // results: [{ grupId, quizzes: [...] }]. Replaces the quizzes of those courses.
+  // `quizzesSynced` remembers which courses were read before, so the background only
+  // announces quizzes that are new in a course it already knew.
+  async function saveQuizzes(results) {
+    const s = await chrome.storage.local.get(['quizzes', 'quizzesSynced']);
+    const quizzes = s.quizzes || {};
+    const synced = { ...(s.quizzesSynced || {}) };
+    for (const r of results) {
+      for (const [key, q] of Object.entries(quizzes)) if (q.grupId === r.grupId) delete quizzes[key];
+      for (const q of r.quizzes) quizzes[q.key] = q;
+      synced[r.grupId] = Date.now();
+    }
+    await chrome.storage.local.set({ quizzes, quizzesSynced: synced });
+  }
+
   async function saveSchedule(list) {
     await chrome.storage.local.set({ schedule: list, scheduleUpdated: Date.now() });
   }
 
+  // The exam calendar always lists every exam, so it replaces the saved list.
   async function saveExams(list) {
     const exams = {};
     for (const e of list) exams[e.id] = e;
@@ -253,7 +306,13 @@
     if (!grupId || !container) return;
 
     let lastSig = '';
+    let lastQuizSig = '';
     const check = () => {
+      const quizzes = parseQuizzes(container, grupId);
+      if (quizzes !== null && JSON.stringify(quizzes) !== lastQuizSig) {
+        lastQuizSig = JSON.stringify(quizzes);
+        saveQuizzes([{ grupId, quizzes }]).catch(() => {});
+      }
       const list = parseHomework(container, grupId);
       if (list === null) return;
       const sig = JSON.stringify(list);
@@ -312,6 +371,7 @@
     }
 
     const results = [];
+    const quizResults = [];
     let failed = 0;
     for (const grupId of ids) {
       try {
@@ -322,21 +382,31 @@
           'X-Requested-With': 'XMLHttpRequest',
         };
         if (token) headers.RequestVerificationToken = token;
+        // A course page tab, loaded the same way the SABİS page loads it.
+        const loadTab = async (path) => {
+          const res = await fetch(path, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers,
+            body: new URLSearchParams({ dersGrupId: grupId }),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          return new DOMParser().parseFromString(await res.text(), 'text/html');
+        };
 
-        const res = await fetch('/Odev/Grup', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers,
-          body: new URLSearchParams({ dersGrupId: grupId }),
-        });
-        if (!res.ok) throw new Error(String(res.status));
-
-        const frag = new DOMParser().parseFromString(await res.text(), 'text/html');
-        const list = parseHomework(frag, grupId);
+        const list = parseHomework(await loadTab('/Odev/Grup'), grupId);
         if (list === null) throw new Error('no homework view');
-
         const { code, name } = parseCourseInfo(page);
         results.push({ grupId, code, name, assignments: list });
+
+        // Quizzes are a bonus: if this tab can't be read, the course still counts.
+        try {
+          await sleep(150);
+          const quizzes = parseQuizzes(await loadTab('/Sinav/Grup'), grupId);
+          if (quizzes !== null) quizResults.push({ grupId, quizzes });
+        } catch {
+          // keep this course's quizzes from last time
+        }
       } catch (e) {
         failed++;
       }
@@ -351,6 +421,7 @@
     }
 
     if (!results.length && exams === null) throw new Error(t('errorNoHomework'));
+    if (quizResults.length) await saveQuizzes(quizResults);
     if (results.length) await saveCourses(results, true);
     if (exams !== null) await saveExams(exams);
 
@@ -453,7 +524,7 @@
       else if (pageShown) location.reload(); // back to the SABİS page that was there
     });
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && (changes.assignments || changes.exams || changes.done)) updateMenuBadge();
+      if (area === 'local' && (changes.assignments || changes.exams || changes.done || changes.quizzes || changes.quizDates)) updateMenuBadge();
     });
   }
 

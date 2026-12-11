@@ -6,7 +6,7 @@
 (() => {
   const {
     t, LOCALE, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency, dayGroup, startOfDay, timeAgo, el, pad,
-    classDay, clockTime,
+    classDay, clockTime, undatedQuizzes, renderUndated,
   } = BetterSabisList.util;
 
   const ICON = {
@@ -48,6 +48,7 @@
             <span data-i18n="colDate"></span><span data-i18n="colLeft"></span>
           </div>
           <div class="upcoming"></div>
+          <div class="undated" hidden></div>
           <button class="past-toggle" hidden>${ICONS.chevron}<span></span></button>
           <div class="past" hidden></div>
         </section>
@@ -97,8 +98,8 @@
     const stamp = icsDate(Date.now());
     for (const it of list) {
       // Homework: a 30-minute block that ends at the deadline. Exams: start to end.
-      const start = it.kind === 'hw' ? it.at - 30 * 60e3 : it.at;
-      const end = it.kind === 'hw' ? it.at : Math.max(it.end || 0, it.at + 30 * 60e3);
+      const start = it.kind === 'hw' ? it.at - 30 * 60e3 : it.start || it.at;
+      const end = it.kind === 'hw' ? it.at : Math.max(it.end || 0, start + 30 * 60e3);
       const summary = it.kind === 'hw' ? t('icsHomework', it.title) : `${it.tag ? it.tag + ': ' : ''}${it.title}`;
       lines.push('BEGIN:VEVENT', `UID:${icsText(it.id)}@bettersabis`, `DTSTAMP:${stamp}`,
         `DTSTART:${icsDate(start)}`, `DTEND:${icsDate(end)}`, `SUMMARY:${icsText(summary)}`,
@@ -205,7 +206,7 @@
       }
 
       const main = el('div', 'main');
-      main.title = t(it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
+      main.title = t(it.quiz ? 'openQuizPage' : it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
       const title = el('div', 'title');
       if (it.tag) title.append(el('span', 'tag exam', it.tag));
       title.append(document.createTextNode(it.title));
@@ -219,7 +220,8 @@
       row.append(where);
 
       const when = el('div', 'when', fmtDate(it.at));
-      if (it.withTime) when.append(el('small', null, t(it.kind === 'hw' ? 'dueAt' : 'startsAt', fmtTime(it.at))));
+      if (it.quiz && it.end) when.append(el('small', null, t('quizWindow', fmtTime(it.start), fmtTime(it.end))));
+      else if (it.withTime) when.append(el('small', null, t(it.kind === 'hw' ? 'dueAt' : 'startsAt', fmtTime(it.at))));
       row.append(when);
 
       const count = el('div', 'count');
@@ -303,6 +305,12 @@
       const isOpen = (it) => !it.done && it.at > now;
       const upcoming = all.filter((it) => isOpen(it) && matches(it)).sort((a, b) => a.at - b.at);
       const past = all.filter((it) => !isOpen(it) && matches(it)).sort((a, b) => b.at - a.at);
+
+      // Quizzes without a date can't be in the table or calendar; list them below it.
+      const ql = (query || '').toLocaleLowerCase('tr-TR');
+      const undated = filter === 'hw' || selDay != null ? []
+        : undatedQuizzes(state).filter((x) => `${x.code} ${x.title}`.toLocaleLowerCase('tr-TR').includes(ql));
+      renderUndated(q('.undated'), undated, options.open);
 
       const up = q('.upcoming');
       up.replaceChildren();
@@ -411,6 +419,7 @@
         const ev = el('div', 'ev');
         const kind = c.kind === 'new-hw' ? ['new', ICON.plus, 'changeNewHw']
           : c.kind === 'new-exam' ? ['exam', ICONS.exam, 'changeNewExam']
+            : c.kind === 'new-quiz' ? ['exam', ICONS.exam, 'changeNewQuiz']
             : c.kind === 'exam-time' ? ['chg', ICON.clock, 'changeExamTime']
               : ['chg', ICON.place, 'changeExamPlace'];
         const ic = el('span', `ic ${kind[0]}`);
@@ -420,6 +429,8 @@
         const m = el('div', 'ev-meta');
         if (c.kind === 'new-hw') {
           m.textContent = [c.code, t('dueAt', fmtDateTime(c.when))].filter(Boolean).join(' · ');
+        } else if (c.kind === 'new-quiz') {
+          m.textContent = [c.code, c.when ? fmtDateTime(c.when) : t('quizNoDate')].filter(Boolean).join(' · ');
         } else if (c.kind === 'new-exam') {
           m.textContent = [c.type, fmtDateTime(c.when), c.to].filter(Boolean).join(' · ');
         } else {
@@ -524,7 +535,8 @@
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !app.isConnected) return;
-      if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.changes || changes.schedule) load();
+      if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.changes || changes.schedule
+        || changes.quizzes || changes.quizDates) load();
     });
     chrome.storage.local.get('uiFilter').then(({ uiFilter }) => {
       if (uiFilter) filter = uiFilter;
