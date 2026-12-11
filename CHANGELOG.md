@@ -4,6 +4,14 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-11
+
+### Added
+- Class schedule from *Ders Programı*, read during sync or when the page is opened.
+- *Bugünkü dersler* card on the *Ödevler ve Sınavlar* page: today's classes with rooms and
+  the current class marked *şimdi*; after the last class, the next day with classes.
+- The popup shows the class going on now, or the next one.
+
 ## [1.5.0] - 2026-12-11
 
 ### Added
@@ -78,6 +86,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[1.6.0]: https://github.com/Nannati/bettersabis/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Nannati/bettersabis/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Nannati/bettersabis/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Nannati/bettersabis/compare/v1.2.1...v1.3.0
