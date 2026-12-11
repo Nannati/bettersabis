@@ -22,6 +22,7 @@
       ],
       "js": [
         "list-view.js",
+        "page-view.js",
         "content.js"
       ],
       "run_at": "document_idle"
@@ -46,7 +47,7 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "list-view.css"
+        "page-view.css"
       ],
       "matches": [
         "https://obs.sabis.sakarya.edu.tr/*"

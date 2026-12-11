@@ -303,8 +303,8 @@
     };
   }
 
-  // 3) "Ödevler ve Sınavlar" in SABİS's left menu, right under Sınav Takvimi. It opens the
-  //    same list as the popup, as a page inside SABİS (address ends in #bettersabis).
+  // 3) "Ödevler ve Sınavlar" in SABİS's left menu, right under Sınav Takvimi. It opens a
+  //    full page inside SABİS (page-view.js; the address ends in #bettersabis).
   //    It is drawn in a shadow root, so SABİS's styles and ours never mix.
   const PAGE_HASH = '#bettersabis';
   let pageShown = false;
@@ -367,17 +367,14 @@
     const root = host.attachShadow({ mode: 'open' });
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = chrome.runtime.getURL('list-view.css');
+    css.href = chrome.runtime.getURL('page-view.css');
     css.onload = css.onerror = () => { host.style.visibility = ''; };
     root.append(css);
     area.replaceChildren(host);
 
-    BetterSabisList.mount(root, {
-      variant: 'page',
-      title: t('menuTitle'),
-      showOpenSabis: false,
+    BetterSabisPage.mount(root, {
       open: (url) => { location.href = url; },
-      sync: async () => ({ ok: true, ...(await syncAll()) }),
+      sync: syncAll,
     });
   }
 

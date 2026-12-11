@@ -125,7 +125,7 @@
   // the deadline for homework, the start time for an exam.
   function items(state) {
     const hw = Object.values(state.assignments).map((a) => ({
-      kind: 'hw', id: a.id, title: a.title,
+      kind: 'hw', id: a.id, title: a.title, code: a.code || '', course: titleCase(a.courseName) || '',
       meta: [a.code, titleCase(a.courseName)].filter(Boolean).join(' · '),
       at: a.end, url: a.url, done: !!state.done[a.id], withTime: true,
     }));
@@ -135,6 +135,7 @@
       const where = [placeName, room && !placeName.includes(room) ? room : ''].filter(Boolean).join(', ');
       return {
         kind: 'exam', id: e.id, title: titleCase(e.title), tag: e.type,
+        code: e.code || '', course: titleCase(e.title), where, seat: e.seat || '', end: e.end,
         meta: [where, e.seat && t('seat', e.seat)].filter(Boolean).join(' · '),
         metaTitle: [e.code, e.place].filter(Boolean).join(' · '),
         at: e.start, url: EXAM_CALENDAR, done: false, withTime: e.timeKnown,
@@ -150,8 +151,9 @@
   }
 
   async function readState() {
-    const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'lastSync']);
+    const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'lastSync', 'changes']);
     return {
+      changes: s.changes || [],
       assignments: s.assignments || {},
       exams: s.exams || {},
       done: s.done || {},
@@ -381,5 +383,10 @@
     return app;
   }
 
-  window.BetterSabisList = { mount, readState, countDueSoon, titleCase };
+  window.BetterSabisList = {
+    mount, readState, countDueSoon, titleCase,
+    // Shared helpers for the page inside SABİS (page-view.js).
+    util: { t, LOCALE, SABIS, EXAM_CALENDAR, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency,
+      dayGroup, startOfDay, timeAgo, el, pad },
+  };
 })();

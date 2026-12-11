@@ -9,6 +9,80 @@
     "placeholders": { "n": { "content": "$1" } }
   },
 
+  "exportIcs": { "message": "Takvime ekle" },
+  "exportIcsTitle": { "message": "Yaklaşan ödev ve sınavları takviminize ekleyin (Google Takvim, Outlook, telefon): bir .ics dosyası indirilir" },
+  "icsDone": {
+    "message": "$N$ etkinlik indirildi. Dosyayı açarak veya takviminizde İçe aktar ile ekleyin.",
+    "placeholders": { "n": { "content": "$1" } }
+  },
+  "icsNothing": { "message": "Takvime eklenecek yaklaşan ödev veya sınav yok." },
+  "icsHomework": {
+    "message": "Ödev teslimi: $TITLE$",
+    "placeholders": { "title": { "content": "$1" } }
+  },
+  "searchPlaceholder": { "message": "Ders, ödev veya yer ara…" },
+  "colItem": { "message": "Ödev / Sınav" },
+  "colPlace": { "message": "Yer" },
+  "colDate": { "message": "Tarih" },
+  "colLeft": { "message": "Kalan süre" },
+  "hwPlace": { "message": "SABİS üzerinden teslim" },
+  "dueAt": {
+    "message": "Son teslim $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "startsAt": {
+    "message": "Başlangıç $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "emptySelection": { "message": "Bu seçimde yaklaşan ödev veya sınav yok." },
+  "clearDay": { "message": "Gün seçimini kaldır" },
+  "prevMonth": { "message": "Önceki ay" },
+  "nextMonth": { "message": "Sonraki ay" },
+  "legendDone": { "message": "Geçmiş / tamamlanan" },
+  "tileNextDeadline": { "message": "En yakın teslim" },
+  "tileNextExam": { "message": "Sonraki sınav" },
+  "tileThisWeek": { "message": "Bu hafta" },
+  "tileThisWeekSub": {
+    "message": "$HW$ ödev, $EXAMS$ sınav",
+    "placeholders": { "hw": { "content": "$1" }, "exams": { "content": "$2" } }
+  },
+  "tileProgress": { "message": "Dönem ilerlemesi" },
+  "tileProgressSub": { "message": "ödev tamamlandı" },
+  "tileNone": { "message": "Yaklaşan yok" },
+  "tagNew": { "message": "Yeni" },
+  "tagMoved": { "message": "Yer değişti" },
+  "tagRescheduled": { "message": "Saat değişti" },
+  "changesTitle": { "message": "Son değişiklikler" },
+  "changesEmpty": { "message": "Henüz değişiklik yok. Yeni ödevler, yeni sınavlar ve sınav yeri veya saati değişiklikleri burada görünür." },
+  "changeNewHw": {
+    "message": "Yeni ödev · $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "changeNewExam": {
+    "message": "Yeni sınav · $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "changeExamTime": {
+    "message": "Sınav saati değişti · $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "changeExamPlace": {
+    "message": "Sınav yeri değişti · $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "notifyNewExamTitle": {
+    "message": "Yeni sınav: $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "notifyExamTimeTitle": {
+    "message": "Sınav saati değişti: $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+  "notifyExamPlaceTitle": {
+    "message": "Sınav yeri değişti: $T$",
+    "placeholders": { "t": { "content": "$1" } }
+  },
+
   "syncButton": { "message": "Güncelle" },
   "syncButtonTitle": { "message": "Tüm derslerin ödevlerini ve sınav takvimini getir" },
   "loading": { "message": "Yükleniyor…" },
@@ -102,18 +176,6 @@
   "notifyNewManyTitle": {
     "message": "$N$ yeni ödev",
     "placeholders": { "n": { "content": "$1" } }
-  },
-  "notifyNewExamTitle": {
-    "message": "Yeni sınav: $T$",
-    "placeholders": { "t": { "content": "$1" } }
-  },
-  "notifyExamTimeTitle": {
-    "message": "Sınav saati değişti: $T$",
-    "placeholders": { "t": { "content": "$1" } }
-  },
-  "notifyExamPlaceTitle": {
-    "message": "Sınav yeri değişti: $T$",
-    "placeholders": { "t": { "content": "$1" } }
   },
   "notifyExamTitle": {
     "message": "Sınava 24 saatten az kaldı: $TITLE$",
