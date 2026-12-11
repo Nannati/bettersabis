@@ -4,7 +4,7 @@ A Chrome extension that adds the missing features to
 [SABİS](https://obs.sabis.sakarya.edu.tr/), Sakarya University's student information system.
 
 It collects your homework deadlines from every course, plus your exams, into
-**one list with live countdowns**. On SABİS itself, deadlines are spread across each
+**one list with live countdowns**, right in SABİS's own menu and in the toolbar. On SABİS itself, deadlines are spread across each
 course's *Ödevler* (Homework) tab, so you have to open every course to see what is due.
 
 <p align="center">
@@ -12,6 +12,11 @@ course's *Ödevler* (Homework) tab, so you have to open every course to see what
   &nbsp;
   <img src="docs/screenshot-dark.png" alt="BetterSABIS popup, dark theme" width="320">
   <br><sub>Popup with sample data, in the light and dark theme</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-page.png" alt="The Ödevler ve Sınavlar page inside SABİS" width="720">
+  <br><sub>The same list as a page inside SABİS, under <i>Ödevler ve Sınavlar</i> in the menu</sub>
 </p>
 
 The extension's interface is in **Turkish**, since most SABİS users are Turkish
@@ -34,13 +39,20 @@ speakers. The code and documentation are in English.
 - **Exam calendar in the same list:** every exam from *Sınav Takvimi*, with its type
   (*Ara Sınav*, *Final*, *Bütünleme*), countdown to the start time, room and seat number
 - **Filters:** show everything, only homework (*Ödevler*) or only exams (*Sınavlar*)
+- **Reminders:** exams count in the badge and get a notification 24 hours before
+- **Auto-update:** opening the *Sınav Takvimi* page also refreshes the exams
+
+### Inside SABİS
+
+- **Menu item:** *Ödevler ve Sınavlar* is added to SABİS's left menu, right under *Sınav Takvimi*
+- **Full page:** it opens the same list as a wide page inside SABİS, with room for full course and exam place names
+- **Menu badge:** a red number shows how many items are due within 3 days
+- Nothing changes on the SABİS server: the item exists only in your browser
 
 ### Design
 
 - Clean, neutral interface; colour is used only for urgency
-- **Dark mode** that follows your system setting
-- **Reminders:** exams count in the badge and get a notification 24 hours before
-- **Auto-update:** opening the *Sınav Takvimi* page also refreshes the exams
+- **Dark mode** in the popup, following your system setting (the page inside SABİS stays light, like SABİS)
 
 ## Installation
 
@@ -58,16 +70,17 @@ The extension is not on the Chrome Web Store yet. To install it from source:
 ## Usage
 
 1. Log in to SABİS as usual.
-2. Open the extension and press **Güncelle** (Sync).
+2. Click **Ödevler ve Sınavlar** in the SABİS menu, or the extension icon in the toolbar, and press **Güncelle** (Sync).
 3. If you installed the extension while SABİS was already open, reload the SABİS tab first.
 
 ## How it works
 
 | File | Role |
 |---|---|
-| `content.js` | Runs on SABİS pages. Reads the *Ödevler* tables and the *Sınav Takvimi*; on sync, loads each course's homework view the same way the SABİS page does, then the exam calendar. |
+| `content.js` | Runs on SABİS pages. Reads the *Ödevler* tables and the *Sınav Takvimi*; on sync, loads each course's homework view the same way the SABİS page does, then the exam calendar. Adds the *Ödevler ve Sınavlar* menu item and its page. |
+| `list-view.js` / `list-view.css` | The list itself, shared by the popup and the page inside SABİS. On SABİS it is drawn in a shadow root, so SABİS's styles and the extension's never mix. |
 | `background.js` | Service worker. Updates the badge and sends reminders, checking every 15 minutes. |
-| `popup.html` / `popup.js` / `popup.css` | The list you see when you click the icon. |
+| `popup.html` / `popup.js` / `popup.css` | The popup you see when you click the icon. |
 | `manifest.json` | Chrome extension manifest (Manifest V3). |
 | `_locales/tr/messages.json` | All interface texts (Turkish). |
 | `tests/` | Parser tests with made-up pages that have the same structure as SABİS. |
@@ -108,6 +121,8 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - [x] Homework deadlines with countdowns
 - [x] Turkish interface
 - [x] Exams in the same list
+- [x] *Ödevler ve Sınavlar* page in the SABİS menu
+- [ ] Calendar view and "Add to Google Calendar"
 - [ ] Course average calculator
 - [ ] GPA "what-if" calculator on the transcript
 - [ ] Settings to turn each feature on or off
