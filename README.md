@@ -56,6 +56,8 @@ speakers. The code and documentation are in English.
 - **Today's classes:** the *Ödevler ve Sınavlar* page shows today's classes from *Ders Programı*,
   with the room and the class going on now marked *şimdi*. After the last class it shows the next day with classes.
 - **Next class in the popup:** one line such as *Sonraki ders: 13:00 · Web Programlama · Derslik 1102*
+- **In your calendar:** *Takvime ekle* also adds the rest of the term's classes, with their rooms
+  (without reminders)
 - Read during sync, or when you open *Ders Programı*. SABİS lists every class meeting of the term by date,
   so holidays and make-up classes are right too.
 
@@ -66,8 +68,9 @@ speakers. The code and documentation are in English.
   - **Summary tiles:** the nearest deadline and next exam with live countdowns, what is due this week, and how much homework is done this term
   - **Table** with the course, place and seat, date and time left, plus **search** and filter counts
   - **Month calendar:** dots on deadline and exam days; click a day to show only that day
-  - **Recent changes:** new homework, new exams, and exam room or time changes, with *Yeni* / *Yer değişti* / *Saat değişti* tags in the table
-  - **Add to calendar:** download every upcoming deadline and exam as an `.ics` file for Google Calendar, Outlook or your phone, with a reminder a day before
+  - **Recent changes:** new homework, new exams, and exam room or time changes, with *Yeni* / *Yer değişti* / *Saat değişti* tags in the table and in the popup
+  - **Add to calendar:** download every upcoming deadline, exam and class as an `.ics` file for Google Calendar, Outlook or your phone, with a reminder a day before each deadline and exam
+- **From the popup:** *Tüm sayfayı aç* opens this page
 - **Menu badge:** a red number shows how many items are due within 3 days
 - Nothing changes on the SABİS server: the item exists only in your browser
 

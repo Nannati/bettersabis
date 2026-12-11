@@ -12,6 +12,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Quiz dates are read from the exam site (`esinav.sabis`) when you open a quiz's page or the
   *Sınav Listesi* page yourself. Dated quizzes count like exams: countdown, badge, reminder,
   *Takvime ekle*. Quizzes without a date are listed under the table with a link to their page.
+- *Takvime ekle* also adds the rest of the term's classes from *Ders Programı*, with rooms
+  and without reminders.
+- The popup shows the *Yeni* / *Yer değişti* / *Saat değişti* tags too.
+
+### Changed
+- The popup's footer link is now *Tüm sayfayı aç*: it opens the *Ödevler ve Sınavlar* page
+  inside SABİS instead of the course list.
 
 ## [1.6.0] - 2026-12-11
 
