@@ -4,6 +4,23 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] - 2026-12-12
+
+### Changed
+
+- Homework can no longer be ticked or unticked after its deadline: the circle stays as it was
+  when the deadline passed.
+
+### Fixed
+
+- Sync found no courses ("Seçilen Dersler sayfasında ders bulunamadı"), because SABİS now opens
+  each course on *Seçilen Dersler* from a card instead of a link. Both forms are read now.
+- *Dönem ilerlemesi* counted homework whose deadline passed without being done. It now counts
+  only homework that is done or still open.
+- Opening a course from another year or term (with the year picker on *Seçilen Dersler*) added
+  its old homework to the list. Only the current term's courses are kept now, and sync removes
+  homework and quizzes of other courses.
+
 ## [1.7.0] - 2026-12-11
 
 ### Added
@@ -105,6 +122,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[1.7.1]: https://github.com/Nannati/bettersabis/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/Nannati/bettersabis/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Nannati/bettersabis/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Nannati/bettersabis/compare/v1.4.0...v1.5.0
