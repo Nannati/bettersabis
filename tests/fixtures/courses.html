@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>SABİS | Seçilen Dersler (made-up test page)</title></head>
+<body>
+<!-- Same structure as the real /Ders page: course cards open with onclick, not with a link. -->
+<div class="row">
+  <div class="col-xl-4 mb-5"><div class="card card-custom"><div class="card-body">
+    <div class="d-flex flex-row align-items-center py-1" onclick="dersDetay(100001, 0);" style="cursor:pointer;">
+      <span class="font-weight-bolder">BSM 101 - Örnek Ders A</span>
+    </div>
+  </div></div></div>
+  <div class="col-xl-4 mb-5"><div class="card card-custom"><div class="card-body">
+    <div class="d-flex flex-row align-items-center py-1" onclick="dersDetay(100002, 0);" style="cursor:pointer;">
+      <span class="font-weight-bolder">BSM 102 - Örnek Ders B</span>
+    </div>
+  </div></div></div>
+  <div class="col-xl-4 mb-5"><div class="card card-custom"><div class="card-body">
+    <div class="d-flex flex-row align-items-center py-1" onclick="dersDetay(0, 55501);" style="cursor:pointer;">
+      <span class="font-weight-bolder">BSM 103 - Grubu Olmayan Ders</span>
+    </div>
+  </div></div></div>
+  <div class="col-xl-4 mb-5"><div class="card card-custom"><div class="card-body">
+    <a href="/Ders/Grup/100003">BSM 104 - Bağlantılı Ders</a>
+    <div onclick="grupDetay(100001)">tekrar</div>
+  </div></div></div>
+</div>
+</body>
+</html>

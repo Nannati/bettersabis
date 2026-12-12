@@ -23,6 +23,18 @@
     return m ? m[1] : null;
   }
 
+  // Course group ids on the "Seçilen Dersler" page (/Ders). SABİS links a course either with a
+  // plain link to /Ders/Grup/{id} or with a card that runs dersDetay(id, …) / grupDetay(id)
+  // on click. dersDetay(0, …) opens a course without a group: there is no homework tab to read.
+  function courseIds(doc) {
+    const ids = [...doc.querySelectorAll('a[href]')].map((a) => grupIdFromPath(a.getAttribute('href')));
+    for (const el of doc.querySelectorAll('[onclick]')) {
+      const m = (el.getAttribute('onclick') || '').match(/\b(?:dersDetay|grupDetay)\(\s*(\d+)/);
+      if (m) ids.push(m[1]);
+    }
+    return [...new Set(ids.filter((id) => id && id !== '0'))];
+  }
+
   // Course code and name from the left card of a /Ders/Grup/{id} page.
   function parseCourseInfo(doc) {
     const aside = doc.querySelector('#kt_profile_aside') || doc;
@@ -240,7 +252,7 @@
 
   // Exposed for testing outside the extension.
   const api = {
-    parseTrDate, parseCourseInfo, parseHomework, parseExams, parseSchedule, parseQuizzes, splitCourse, grupIdFromPath,
+    parseTrDate, parseCourseInfo, parseHomework, parseExams, parseSchedule, parseQuizzes, splitCourse, grupIdFromPath, courseIds,
   };
   if (typeof window !== 'undefined') window.__sabisDeadlines = api;
 
@@ -273,6 +285,24 @@
     await chrome.storage.local.set(update);
   }
 
+  // The courses of the current term, from the last full sync. Homework and quizzes of any
+  // other course (an old term you looked at with the year picker) are removed.
+  async function saveTermCourses(ids) {
+    const keep = new Set(ids.map(String));
+    const s = await chrome.storage.local.get(['assignments', 'quizzes']);
+    const assignments = s.assignments || {};
+    const quizzes = s.quizzes || {};
+    for (const [id, a] of Object.entries(assignments)) if (!keep.has(String(a.grupId))) delete assignments[id];
+    for (const [key, q] of Object.entries(quizzes)) if (!keep.has(String(q.grupId))) delete quizzes[key];
+    await chrome.storage.local.set({ termCourses: [...keep], assignments, quizzes });
+  }
+
+  // Is this course in the current term? Before the first full sync every course counts.
+  async function inCurrentTerm(grupId) {
+    const { termCourses } = await chrome.storage.local.get('termCourses');
+    return !Array.isArray(termCourses) || termCourses.includes(String(grupId));
+  }
+
   // results: [{ grupId, quizzes: [...] }]. Replaces the quizzes of those courses.
   // `quizzesSynced` remembers which courses were read before, so the background only
   // announces quizzes that are new in a course it already knew.
@@ -300,10 +330,12 @@
   }
 
   // 1) Passive: when you open a course's Ödevler tab, save what is shown.
-  function watchCoursePage() {
+  async function watchCoursePage() {
     const grupId = grupIdFromPath(location.pathname);
     const container = document.getElementById('icerik');
     if (!grupId || !container) return;
+    // A course from another term (opened from the year picker on Seçilen Dersler): don't save it.
+    if (!(await inCurrentTerm(grupId))) return;
 
     let lastSig = '';
     let lastQuizSig = '';
@@ -357,13 +389,7 @@
       throw new Error(t('errorUnreachable'));
     }
 
-    const ids = [
-      ...new Set(
-        [...listDoc.querySelectorAll('a[href]')]
-          .map((a) => grupIdFromPath(a.getAttribute('href')))
-          .filter(Boolean)
-      ),
-    ];
+    const ids = courseIds(listDoc);
     if (!ids.length) {
       throw new Error(
         tokenFrom(listDoc) ? t('errorNoCourses') : t('errorNotLoggedIn')
@@ -423,6 +449,7 @@
     if (!results.length && exams === null) throw new Error(t('errorNoHomework'));
     if (quizResults.length) await saveQuizzes(quizResults);
     if (results.length) await saveCourses(results, true);
+    if (results.length) await saveTermCourses(ids);
     if (exams !== null) await saveExams(exams);
 
     // The class schedule is a bonus: if it can't be read, the sync still counts.
@@ -561,7 +588,7 @@
     }
   });
 
-  watchCoursePage();
+  watchCoursePage().catch(() => {});
   watchExamPage();
   watchProgramPage();
   watchMenuPage();

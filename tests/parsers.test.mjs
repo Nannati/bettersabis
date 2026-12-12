@@ -15,7 +15,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 // (compileFunction runs it in this context, so its objects compare equal with ours.)
 const window = {};
 vm.compileFunction(read('../content.js'), ['window', 'location'])(window, { pathname: '/' });
-const { parseTrDate, parseCourseInfo, parseHomework, parseExams, splitCourse, grupIdFromPath } =
+const { parseTrDate, parseCourseInfo, parseHomework, parseExams, splitCourse, grupIdFromPath, courseIds } =
   window.__sabisDeadlines;
 
 const local = (y, mo, d, h = 0, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
@@ -117,4 +117,10 @@ test('class schedule (Ders Programı) is read from the calendar script', () => {
   assert.deepEqual([list[2].code, list[2].title, list[2].end, list[2].place],
     ['', 'Kulüp Saati', local(2026, 9, 25, 13), '']); // no code, no end time
   assert.equal(parseSchedule(read('./fixtures/exams.html')), null); // other pages: no schedule
+});
+
+test('courseIds reads course cards that open with onclick, and plain links', () => {
+  const doc = parseDocument(read('./fixtures/courses.html'));
+  // dersDetay(0, …) has no group and is skipped; repeats are removed.
+  assert.deepEqual(courseIds(doc).sort(), ['100001', '100002', '100003']);
 });
