@@ -301,9 +301,13 @@
       if (it.kind === 'hw') {
         const check = el('button', 'check');
         check.innerHTML = ICONS.check;
-        check.title = it.done ? t('markNotDone') : t('markDone');
+        // Once the deadline has passed, the tick can't be changed any more.
+        const locked = left <= 0;
+        check.disabled = locked;
+        check.title = locked ? t(it.done ? 'doneLabel' : 'deadlinePassed')
+          : it.done ? t('markNotDone') : t('markDone');
         check.setAttribute('aria-label', check.title);
-        check.addEventListener('click', () => toggleDone(it.id));
+        if (!locked) check.addEventListener('click', () => toggleDone(it.id));
         row.append(check);
       } else {
         const mark = el('span', 'exam-mark');

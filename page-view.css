@@ -139,6 +139,10 @@ h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
 .check:hover { border-color: var(--muted); color: var(--faint); }
 .check svg, .exam-mark svg { width: 11px; height: 11px; }
 .done .check { border-color: var(--ink); background: var(--ink); color: #fff; }
+.check:disabled { cursor: default; opacity: .4; }
+.check:disabled:hover { border-color: var(--border-strong); color: transparent; }
+.done .check:disabled { opacity: .55; }
+.done .check:disabled:hover { border-color: var(--ink); color: #fff; }
 .exam-mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--blue-bg); color: var(--blue); }
 
 .main { min-width: 0; cursor: pointer; }

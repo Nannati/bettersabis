@@ -224,6 +224,10 @@
 .check svg { width: 10px; height: 10px; }
 .check:hover { border-color: var(--muted); color: var(--faint); }
 .done .check { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
+.check:disabled { cursor: default; opacity: .4; }
+.check:disabled:hover { border-color: var(--border-strong); color: transparent; }
+.done .check:disabled { opacity: .55; }
+.done .check:disabled:hover { border-color: var(--ink); color: var(--on-ink); }
 
 .exam-mark {
   display: grid;
