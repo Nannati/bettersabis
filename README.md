@@ -9,6 +9,10 @@ today's classes. On SABİS itself, deadlines are spread across each course's *Ö
 (Homework) tab, so you have to open every course to see what is due.
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/bettersabis/gkjmojpampankipabaodcjinmippbhjn"><b>Install from the Chrome Web Store</b></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshot.png" alt="BetterSABIS popup, light theme" width="320">
   &nbsp;
   <img src="docs/screenshot-dark.png" alt="BetterSABIS popup, dark theme" width="320">
@@ -82,7 +86,13 @@ speakers. The code and documentation are in English.
 
 ## Installation
 
-To install it from source:
+**[Install BetterSABIS from the Chrome Web Store](https://chromewebstore.google.com/detail/bettersabis/gkjmojpampankipabaodcjinmippbhjn)**
+
+After installing, log in to SABİS and press **Güncelle** once. The store version updates itself.
+
+### From source
+
+For development, or to try a change before it is in the store:
 
 1. Download this repository (**Code → Download ZIP**) and unzip it, or clone it:
    ```bash
