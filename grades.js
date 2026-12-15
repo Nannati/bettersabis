@@ -1,0 +1,139 @@
+// BetterSABIS — grade calculations for the "Seçilen Dersler" page (/Ders, /Ders/{year}/{term}).
+// Reads the grade table on each course card and works out the weighted score so far and the
+// term average. Nothing here touches chrome.*: grades-view.js shows the results.
+//
+// Rules from Sakarya University's undergraduate regulation (Resmi Gazete 30797, 10.06.2019):
+// - Madde 16: letter grades and their coefficients. DZ (devamsız) and GR (sınava girmedi)
+//   count as FF; MU, YT, YZ and E are not part of the average.
+// - Madde 17: average = sum(AKTS × coefficient) / sum(AKTS), worked out to three decimals
+//   and shown with two, rounding the third decimal half up.
+
+(() => {
+  const COEFFICIENTS = {
+    AA: 4, BA: 3.5, BB: 3, CB: 2.5, CC: 2, DC: 1.5, DD: 1, FD: 0.5, FF: 0, DZ: 0, GR: 0,
+  };
+  // The letters a student can expect at the end of a course, best first.
+  const LETTERS = ['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF'];
+
+  const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const lower = (s) => norm(s).toLocaleLowerCase('tr-TR');
+
+  // "12,5" -> 12.5, "" -> null
+  function parseNumber(text) {
+    const s = norm(text).replace(',', '.');
+    if (!/^\d+(?:\.\d+)?$/.test(s)) return null;
+    return parseFloat(s);
+  }
+
+  const countsInAverage = (letter) => letter in COEFFICIENTS;
+
+  // The course cards on Seçilen Dersler. Each card opens the course with
+  // dersDetay(groupId, rootId); groupId is 0 for a course without a group.
+  // Returns [{ key, grupId, code, name, rows: [{ weight, type, score }], letter, card }].
+  function parseGradeCards(doc) {
+    const out = [];
+    for (const card of doc.querySelectorAll('.card')) {
+      const head = card.querySelector('[onclick]');
+      const m = head && (head.getAttribute('onclick') || '').match(/\bdersDetay\(\s*(\d+)\s*,\s*(\d+)/);
+      if (!m) continue;
+      const table = card.querySelector('table');
+      if (!table) continue;
+
+      const headers = [...table.querySelectorAll('thead th')].map((th) => lower(th.textContent));
+      const col = (name, fallback) => {
+        const i = headers.indexOf(name);
+        return i >= 0 ? i : fallback;
+      };
+      const iWeight = col('oran', 0);
+      const iType = col('çalışma tipi', 1);
+      const iScore = col('not', 2);
+
+      const rows = [];
+      let letter = '';
+      for (const tr of table.querySelectorAll('tbody tr')) {
+        const tds = tr.querySelectorAll('td');
+        if (tds.length <= Math.max(iType, iScore)) continue;
+        const type = norm(tds[iType].textContent);
+        if (lower(type) === 'başarı notu') {
+          letter = norm(tds[iScore].textContent).toUpperCase();
+          continue;
+        }
+        const weight = parseNumber(tds[iWeight].textContent);
+        if (weight == null) continue;
+        rows.push({ weight, type, score: parseNumber(tds[iScore].textContent) });
+      }
+
+      const [, grupId, rootId] = m;
+      out.push({
+        key: grupId !== '0' ? grupId : `kok-${rootId}`,
+        grupId: grupId !== '0' ? grupId : null,
+        code: norm(card.querySelector('.symbol-label')?.textContent),
+        name: norm(head.querySelector('a')?.textContent),
+        rows,
+        letter,
+        card,
+      });
+    }
+    return out;
+  }
+
+  // The weighted score so far. A make-up exam (Bütünleme) takes the place of the Final once
+  // it has a score; until then the make-up row is left out.
+  // Returns { points, weight, total }: points earned out of the `weight` already graded,
+  // with `total` the weight of all counted work (normally 100).
+  function scoreSoFar(rows) {
+    const isMakeup = (r) => lower(r.type).includes('bütünleme');
+    const isFinal = (r) => lower(r.type) === 'final';
+    const makeupDone = rows.some((r) => isMakeup(r) && r.score != null);
+    const counted = rows.filter((r) => (makeupDone ? !isFinal(r) : !isMakeup(r)));
+
+    let points = 0;
+    let weight = 0;
+    let total = 0;
+    for (const r of counted) {
+      total += r.weight;
+      if (r.score == null) continue;
+      weight += r.weight;
+      points += (r.weight * r.score) / 100;
+    }
+    const round = (x) => Math.round(x * 100) / 100;
+    return { points: round(points), weight: round(weight), total: round(total) };
+  }
+
+  // Three decimals, then two shown: 2.9249 -> 2.92, 2.925 -> 2.93 (Madde 17).
+  function roundAverage(x) {
+    const thousandths = Math.floor(x * 1000 + 1e-7);
+    return Math.round(thousandths / 10) / 100;
+  }
+
+  // items: [{ letter, akts }]. Courses without a known AKTS or with a letter that is not
+  // part of the average (MU, YT, …) are skipped.
+  // Returns { average, akts, count }, average null when no course counts.
+  function termAverage(items) {
+    let sum = 0;
+    let akts = 0;
+    let count = 0;
+    for (const it of items) {
+      if (!countsInAverage(it.letter) || !(it.akts > 0)) continue;
+      sum += COEFFICIENTS[it.letter] * it.akts;
+      akts += it.akts;
+      count++;
+    }
+    return { average: akts ? roundAverage(sum / akts) : null, akts, count };
+  }
+
+  // AKTS of a course, from the left card of its /Ders/Grup/{id} page ("AKTS: 3").
+  function parseAkts(doc) {
+    for (const label of doc.querySelectorAll('.font-weight-bold')) {
+      if (lower(label.textContent) !== 'akts:') continue;
+      const value = label.closest('div')?.querySelector('.text-muted');
+      const n = value && parseNumber(value.textContent);
+      return n > 0 ? n : null;
+    }
+    return null;
+  }
+
+  window.BetterSabisGrades = {
+    COEFFICIENTS, LETTERS, parseNumber, countsInAverage, parseGradeCards, scoreSoFar, roundAverage, termAverage, parseAkts,
+  };
+})();
