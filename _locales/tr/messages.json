@@ -237,7 +237,8 @@
   "gradePickNone": {"message": "Seç"},
   "gradeNotCounted": {"message": "Bu harf notu ortalamaya katılmaz"},
   "gradeAkts": {"message": "AKTS"},
-  "gradeAktsTitle": {"message": "Dersin AKTS kredisi: ders sayfasından okunur, gerekirse düzeltebilirsiniz"},
+  "gradeAktsTitle": {"message": "Bu dersin AKTS değeri SABİS'ten okunamadı: buraya yazabilirsiniz"},
+  "gradeAktsReadTitle": {"message": "Dersin AKTS kredisi, ders sayfasından okundu"},
 
   "termAverageLabel": {"message": "Dönem ortalaması", "description": "Bar above the course cards on Seçilen Dersler."},
   "termAverageEstimate": {"message": "tahmini"},

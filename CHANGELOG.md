@@ -14,7 +14,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   the term average with each course's AKTS, the way Sakarya's regulation computes it
   (AA 4 … FD 0,5, FF 0), marked *tahmini* while it uses a letter you picked. It works for past
   terms too, with the year and term picker.
-- Each course's AKTS is read once from its course page and can be corrected by hand.
+- Each course's AKTS is read once from its course page. Only when SABİS gives none (a course
+  without a group) can it be typed in.
 
 ## [1.7.1] - 2026-12-12
 
