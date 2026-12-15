@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- Made-up "Seçilen Dersler" page with grade tables, same structure as SABİS. -->
+<html lang="tr">
+<body>
+<div class="content" id="kt_content">
+<div class="d-flex flex-column-fluid">
+<div class="container-fluid">
+<div class="row flex-nowrap px-4 pb-4">
+  <select id="yil" class="form-control yilDonem mr-2"><option value="2026">2026</option></select>
+  <select id="donem" class="form-control yilDonem"><option value="1">Güz</option></select>
+</div>
+<div class="row">
+
+<!-- Graded course with a published letter. -->
+<div class="col-xl-4 mb-5">
+  <div class="card card-custom card-stretch">
+    <div class="card-body">
+      <div class="d-flex flex-row align-items-center py-1" onclick="dersDetay(100001, 0);">
+        <div class="symbol symbol-60 symbol-light-primary mr-5"><span class="symbol-label"> ABC101 </span></div>
+        <div class="d-flex flex-column">
+          <a href="javascript:;" class="text-dark font-weight-bolder"> ÖRNEK DERS BİR </a>
+          <span class="text-muted font-weight-bold"> 1. Öğretim A Grubu </span>
+        </div>
+      </div>
+      <div class="d-flex">
+        <table class="table">
+          <thead><tr><th style="width: 20%"> Oran </th><th> Çalışma Tipi </th><th class="text-right"> Not </th></tr></thead>
+          <tbody>
+            <tr><td> 25 </td><td> Ara Sınav </td><td class="text-right"><span> 80 </span></td></tr>
+            <tr><td> 12,5 </td><td> Ödev </td><td class="text-right"><span> 100 </span></td></tr>
+            <tr><td> 12,5 </td><td> Ödev </td><td class="text-right"><span> 90 </span></td></tr>
+            <tr><td> 50 </td><td> Final </td><td class="text-right"><span> 70,5 </span></td></tr>
+            <tr><td></td><td class="font-weight-bold"> Başarı Notu </td><td class="text-right font-weight-bold"><span>CB</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Make-up exam (Bütünleme) replaces the Final. -->
+<div class="col-xl-4 mb-5">
+  <div class="card card-custom card-stretch">
+    <div class="card-body">
+      <div class="d-flex flex-row align-items-center py-1" onclick="dersDetay(100002, 0);">
+        <div class="symbol symbol-60 symbol-light-primary mr-5"><span class="symbol-label"> ABC102 </span></div>
+        <div class="d-flex flex-column">
+          <a href="javascript:;" class="text-dark font-weight-bolder"> ÖRNEK DERS İKİ </a>
+          <span class="text-muted font-weight-bold"> 1. Öğretim B Grubu </span>
+        </div>
+      </div>
+      <div class="d-flex">
+        <table class="table">
+          <thead><tr><th> Oran </th><th> Çalışma Tipi </th><th class="text-right"> Not </th></tr></thead>
+          <tbody>
+            <tr><td> 40 </td><td> Ara Sınav </td><td class="text-right"><span> 60 </span></td></tr>
+            <tr><td> 10 </td><td> Kısa Sınav </td><td class="text-right"><span> 50 </span></td></tr>
+            <tr><td> 50 </td><td> Final </td><td class="text-right"><span> 20 </span></td></tr>
+            <tr><td> 50 </td><td> Bütünleme </td><td class="text-right"><span> 60 </span></td></tr>
+            <tr><td></td><td class="font-weight-bold"> Başarı Notu </td><td class="text-right font-weight-bold"><span>DD</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Current term: only some scores are in, no letter yet. -->
+<div class="col-xl-4 mb-5">
+  <div class="card card-custom card-stretch">
+    <div class="card-body">
+      <div class="d-flex flex-row align-items-center py-1" onclick="dersDetay(100003, 0);">
+        <div class="symbol symbol-60 symbol-light-primary mr-5"><span class="symbol-label"> ABC201 </span></div>
+        <div class="d-flex flex-column">
+          <a href="javascript:;" class="text-dark font-weight-bolder"> ÖRNEK DERS ÜÇ </a>
+          <span class="text-muted font-weight-bold"> 1. Öğretim A Grubu </span>
+        </div>
+      </div>
+      <div class="d-flex">
+        <table class="table">
+          <thead><tr><th> Oran </th><th> Çalışma Tipi </th><th class="text-right"> Not </th></tr></thead>
+          <tbody>
+            <tr><td> 20 </td><td> Ara Sınav </td><td class="text-right"><span> 50 </span></td></tr>
+            <tr><td> 6 </td><td> Kısa Sınav </td><td class="text-right"><span> 85 </span></td></tr>
+            <tr><td> 6 </td><td> Ödev </td><td class="text-right"><span> </span></td></tr>
+            <tr><td> 8 </td><td> Ödev </td><td class="text-right"><span> </span></td></tr>
+            <tr><td> 60 </td><td> Final </td><td class="text-right"><span> </span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- A course without a group: dersDetay(0, rootId). Nothing graded yet. -->
+<div class="col-xl-4 mb-5">
+  <div class="card card-custom card-stretch">
+    <div class="card-body">
+      <div class="d-flex flex-row align-items-center py-1" onclick="dersDetay(0, 55501);">
+        <div class="symbol symbol-60 symbol-light-primary mr-5"><span class="symbol-label"> ABC301 </span></div>
+        <div class="d-flex flex-column">
+          <a href="javascript:;" class="text-dark font-weight-bolder"> ÖRNEK DERS DÖRT </a>
+          <span class="text-muted font-weight-bold"> 1. Öğretim U Grubu </span>
+        </div>
+      </div>
+      <div class="d-flex">
+        <table class="table">
+          <thead><tr><th> Oran </th><th> Çalışma Tipi </th><th class="text-right"> Not </th></tr></thead>
+          <tbody>
+            <tr><td> 40 </td><td> Ara Sınav </td><td class="text-right"><span> </span></td></tr>
+            <tr><td> 60 </td><td> Final </td><td class="text-right"><span> </span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>
