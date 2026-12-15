@@ -1,6 +1,7 @@
 // BetterSABIS — grade helper on "Seçilen Dersler" (/Ders and /Ders/{year}/{term}).
 // Under each course's grade table it shows the weighted score so far and the letter grade.
-// Before SABİS publishes the letter you can pick the one you expect. The course's AKTS is
+// Before SABİS publishes the letter you can pick the one you expect, and a bar above the
+// courses shows the term average (AKTS-weighted, as in the regulation). The course's AKTS is
 // read once from its course page. Only the AKTS and the letters you pick are saved, in this
 // browser (chrome.storage.local); scores are read from the page each time and never stored.
 
@@ -102,8 +103,57 @@
     if (document.activeElement !== v.aktsInput) v.aktsInput.value = akts[c.key] ? String(akts[c.key]) : '';
   }
 
+  // The term average, in a bar between the year/term picker and the course cards.
+  let bar = null;
+
+  function buildBar() {
+    const el = document.createElement('div');
+    el.className = 'bettersabis-term card card-custom mb-5';
+    el.innerHTML = `
+      <div class="card-body py-4 d-flex align-items-center flex-wrap">
+        <span class="bst-label font-weight-bolder font-size-h6 mr-4"></span>
+        <span class="bst-value font-weight-boldest font-size-h3 mr-4"></span>
+        <span class="bst-estimate label label-inline label-light-warning font-weight-bold mr-4" hidden></span>
+        <span class="bst-detail text-muted font-weight-bold mr-4"></span>
+        <span class="bst-note text-muted ml-auto"></span>
+      </div>`;
+    const $ = (sel) => el.querySelector(sel);
+    $('.bst-label').textContent = t('termAverageLabel');
+    $('.bst-estimate').textContent = t('termAverageEstimate');
+    $('.bst-estimate').title = t('termAverageEstimateTitle');
+    $('.bst-note').textContent = t('termAverageNote');
+    $('.bst-note').title = t('termAverageNoteTitle');
+
+    const picker = document.getElementById('yil')?.closest('.row');
+    const cardsRow = courses[0].card.closest('.row');
+    if (picker) picker.after(el);
+    else if (cardsRow) cardsRow.before(el);
+    else return null;
+    return { value: $('.bst-value'), estimate: $('.bst-estimate'), detail: $('.bst-detail') };
+  }
+
+  function renderBar() {
+    if (!bar) return;
+    const result = G.termAverage(courses.map((c) => ({ letter: letterOf(c), akts: akts[c.key] })));
+    // Estimated when a letter you picked is part of the average.
+    const estimated = courses.some((c) => !c.letter && G.countsInAverage(picks[c.key] || '') && akts[c.key] > 0);
+
+    if (result.average == null) {
+      bar.value.textContent = '–';
+      bar.estimate.hidden = true;
+      bar.detail.textContent = t('termAverageEmpty');
+      bar.detail.title = '';
+      return;
+    }
+    bar.value.textContent = fmt(result.average, 2);
+    bar.estimate.hidden = !estimated;
+    bar.detail.textContent = t('termAverageCourses', result.count, courses.length, fmt(result.akts));
+    bar.detail.title = result.count < courses.length ? t('termAverageCoursesTitle') : '';
+  }
+
   function render() {
     for (const c of courses) renderCard(c, views.get(c.key));
+    renderBar();
   }
 
   // AKTS is on each course's own page. Read the ones not known yet, one at a time.
@@ -132,6 +182,7 @@
     akts = s.courseAkts || {};
     picks = s.gradePicks || {};
     for (const c of courses) views.set(c.key, buildCard(c));
+    bar = buildBar();
     render();
     fetchMissingAkts();
   }

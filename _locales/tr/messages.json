@@ -237,5 +237,14 @@
   "gradePickNone": {"message": "Seç"},
   "gradeNotCounted": {"message": "Bu harf notu ortalamaya katılmaz"},
   "gradeAkts": {"message": "AKTS"},
-  "gradeAktsTitle": {"message": "Dersin AKTS kredisi: ders sayfasından okunur, gerekirse düzeltebilirsiniz"}
+  "gradeAktsTitle": {"message": "Dersin AKTS kredisi: ders sayfasından okunur, gerekirse düzeltebilirsiniz"},
+
+  "termAverageLabel": {"message": "Dönem ortalaması", "description": "Bar above the course cards on Seçilen Dersler."},
+  "termAverageEstimate": {"message": "tahmini"},
+  "termAverageEstimateTitle": {"message": "Seçtiğiniz beklenen harflerle hesaplandı"},
+  "termAverageCourses": {"message": "$N$ / $T$ ders · $A$ AKTS", "placeholders": {"n": {"content": "$1"}, "t": {"content": "$2"}, "a": {"content": "$3"}}},
+  "termAverageCoursesTitle": {"message": "Harf notu veya AKTS'si olmayan dersler hesaba katılmaz"},
+  "termAverageEmpty": {"message": "Ortalamayı görmek için derslerde beklediğiniz harfi seçin."},
+  "termAverageNote": {"message": "BetterSABIS · resmi değildir"},
+  "termAverageNoteTitle": {"message": "AKTS × harf katsayısı ile hesaplanır (AA 4 … FF 0). Resmi ortalamanız Transkript sayfasındadır."}
 }
