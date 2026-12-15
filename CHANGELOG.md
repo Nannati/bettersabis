@@ -4,6 +4,18 @@ All notable changes to this project are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Grades on *Seçilen Dersler*: under each course's grade table, the weighted score so far
+  (for example 37,3 / 50 while the Final is still to come) and the letter grade.
+- Before SABİS publishes a letter you can pick the one you expect. A bar above the courses shows
+  the term average with each course's AKTS, the way Sakarya's regulation computes it
+  (AA 4 … FD 0,5, FF 0), marked *tahmini* while it uses a letter you picked. It works for past
+  terms too, with the year and term picker.
+- Each course's AKTS is read once from its course page and can be corrected by hand.
+
 ## [1.7.1] - 2026-12-12
 
 ### Changed

@@ -1,6 +1,6 @@
 # BetterSABIS — Gizlilik Politikası / Privacy Policy
 
-Son güncelleme / Last updated: 11 Aralık 2026
+Son güncelleme / Last updated: 15 Aralık 2026
 
 ## Türkçe
 
@@ -12,6 +12,10 @@ Yalnızca SABİS'te zaten gördüğünüz bilgileri: derslerinizin adları ve ko
 tarihleri, sınav takvimi (tarih, saat, yer, sıra numarası), kısa sınavların adları ve tarihleri,
 ders programınız. Bu bilgiler `obs.sabis.sakarya.edu.tr` sayfalarından ve yalnızca sizin açtığınız
 `esinav.sabis.sakarya.edu.tr` sayfalarından okunur.
+
+**Notlar:** "Seçilen Dersler" sayfasında, sayfada gördüğünüz notlardan ağırlıklı puan ve dönem
+ortalaması hesaplanır. Notlarınız saklanmaz; yalnızca derslerin AKTS değerleri ve sizin seçtiğiniz
+beklenen harf notları tarayıcınızda saklanır.
 
 **Nerede saklanır?**
 Yalnızca kendi tarayıcınızda (`chrome.storage.local`). Hiçbir sunucuya, geliştiriciye veya üçüncü
@@ -38,6 +42,9 @@ information system. It is not affiliated with Sakarya University or BAUM.
 - **What it reads:** only what you already see in SABİS: your courses, homework and deadlines, the
   exam calendar (date, time, room, seat), quiz names and dates, and your class schedule. It reads
   pages on `obs.sabis.sakarya.edu.tr`, and on `esinav.sabis.sakarya.edu.tr` only the pages you open.
+- **Grades:** on "Seçilen Dersler" it works out the weighted score and the term average from the
+  grades shown on the page. Your grades are not stored; only each course's AKTS and the letter
+  grades you pick as expected are kept in your browser.
 - **Where it is stored:** only in your browser (`chrome.storage.local`). Nothing is sent to any
   server, to the developer or to any third party. The extension has no server of its own and no
   analytics, ads or tracking.
