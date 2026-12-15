@@ -25,6 +25,8 @@
         "quiz.js",
         "list-view.js",
         "page-view.js",
+        "grades.js",
+        "grades-view.js",
         "content.js"
       ],
       "run_at": "document_idle"
