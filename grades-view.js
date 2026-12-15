@@ -37,13 +37,14 @@
 
   function buildCard(c) {
     const box = document.createElement('div');
-    box.className = 'bettersabis-grade border-top pt-4 mt-2';
+    // mt-auto: at the bottom of the card, so the lines line up across a row of cards.
+    box.className = 'bettersabis-grade pt-4 mt-auto';
     box.innerHTML = `
       <div class="d-flex justify-content-between align-items-center mb-3">
         <span class="bsg-score-label text-muted font-weight-bold"></span>
         <span class="bsg-score font-weight-bolder"></span>
       </div>
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex justify-content-between align-items-center" style="min-height: calc(2.35rem + 2px)">
         <span class="bsg-letter-label text-muted font-weight-bold"></span>
         <span class="d-flex align-items-center">
           <span class="bsg-letter font-weight-bolder mr-3" hidden></span>
@@ -90,7 +91,10 @@
       });
     }
 
-    c.card.querySelector('.card-body').append(box);
+    // The cards in a row are already equally tall; a column layout lets the box sit at the bottom.
+    const body = c.card.querySelector('.card-body');
+    body.classList.add('d-flex', 'flex-column');
+    body.append(box);
     return { score: $('.bsg-score'), select: $('.bsg-pick'), aktsValue: $('.bsg-akts-value'), aktsInput };
   }
 
