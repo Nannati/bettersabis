@@ -8,6 +8,9 @@ It collects your homework deadlines from every course, your exams and quizzes in
 today's classes. On SABİS itself, deadlines are spread across each course's *Ödevler*
 (Homework) tab, so you have to open every course to see what is due.
 
+It also works out your grades: the weighted score of each course so far, the term average, and
+on the transcript, how your average would change with other letters.
+
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/bettersabis/gkjmojpampankipabaodcjinmippbhjn"><b>Install from the Chrome Web Store</b></a>
 </p>
@@ -37,7 +40,8 @@ speakers. The code and documentation are in English.
 - **Automatic sync:** while SABİS is open, the list refreshes itself at most every 3 hours, so you don't have to press *Güncelle*
 - **New homework alert:** a desktop notification as soon as a sync finds homework that wasn't there before
 - **Auto-update:** opening a course's *Ödevler* tab also refreshes that course
-- **Mark as done:** tick the circle and the assignment moves to *Tamamlanan ve geçmiş* (done and past)
+- **Mark as done:** tick the circle and the assignment leaves the list; done and past items are
+  under *Tamamlanan ve geçmiş* on the *Ödevler ve Sınavlar* page
 - **Badge:** the toolbar icon shows how many assignments are due within 3 days
 - **Reminders:** a desktop notification 24 hours before each deadline
 
@@ -60,11 +64,26 @@ speakers. The code and documentation are in English.
 
 - **Today's classes:** the *Ödevler ve Sınavlar* page shows today's classes from *Ders Programı*,
   with the room and the class going on now marked *şimdi*. After the last class it shows the next day with classes.
-- **Next class in the popup:** one line such as *Sonraki ders: 13:00 · Web Programlama · Derslik 1102*
+- **Next class in the popup:** one line such as *Yarın 13:00 · Derslik 1102 · Web Programlama*
 - **In your calendar:** *Takvime ekle* also adds the rest of the term's classes, with their rooms
   (without reminders)
 - Read during sync, or when you open *Ders Programı*. SABİS lists every class meeting of the term by date,
   so holidays and make-up classes are right too.
+
+### Grades
+
+- **Weighted score on *Seçilen Dersler*:** under each course's grade table, the score so far out of
+  what has been graded (for example *37,3 / 50* while the Final is still to come). A *Bütünleme*
+  takes the place of the Final once it has a score.
+- **Letter grade and term average:** each course shows its letter once SABİS publishes it, and a
+  bar above the courses shows the term average, weighted by AKTS the way Sakarya's regulation
+  does it (AA 4 … FF 0). Past terms work too, with SABİS's year and term picker.
+- **AKTS** is read once from each course's page; only when SABİS gives none can it be typed in.
+- **"What if" on the *Transkript*:** each letter becomes a list, also for courses not taken yet.
+  Pick another letter and every term's *Dönem Sonu* and *Genel* rows are worked out again, with the
+  changed values highlighted and *Genel ortalama: 1,87 → 2,40* above the terms. Nothing is saved:
+  *Gerçek notlara dön*, or a page refresh, brings back the real letters.
+- Your grades are never stored: they are read from the page each time.
 
 ### Inside SABİS
 
@@ -75,13 +94,20 @@ speakers. The code and documentation are in English.
   - **Month calendar:** dots on deadline and exam days; click a day to show only that day
   - **Recent changes:** new homework, new exams, and exam room or time changes, with *Yeni* / *Yer değişti* / *Saat değişti* tags in the table and in the popup
   - **Add to calendar:** download every upcoming deadline, exam and class as an `.ics` file for Google Calendar, Outlook or your phone, with a reminder a day before each deadline and exam
-- **From the popup:** *Tüm sayfayı aç* opens this page
+- **From the popup:** *Tüm sayfa* opens this page
 - **Menu badge:** a red number shows how many items are due within 3 days
 - Nothing changes on the SABİS server: the item exists only in your browser
+
+### Settings
+
+The ⚙ button in the popup turns each feature on or off: the *Ödevler ve Sınavlar* page in SABİS,
+the grade helper, the transcript "what if", automatic sync, quizzes, reminders, new-item alerts
+and the toolbar badge. Everything is on by default; hover a switch to see what it does.
 
 ### Design
 
 - Clean, neutral interface; colour is used only for urgency
+- A short popup: only what is still to do, with *Güncelle* and settings as icon buttons
 - **Dark mode** in the popup, following your system setting (the page inside SABİS stays light, like SABİS)
 
 ## Installation
@@ -116,6 +142,10 @@ After the first sync, the list keeps itself up to date whenever you use SABİS.
 | File | Role |
 |---|---|
 | `content.js` | Runs on SABİS pages. Reads the *Ödevler* and *Sınavlar* tabs, the *Sınav Takvimi* and the *Ders Programı*; on sync, loads each course's homework and quiz tabs the same way the SABİS page does, then the exam calendar and the class schedule. Adds the *Ödevler ve Sınavlar* menu item and its page. |
+| `grades.js` | Grade calculations: reads the grade tables on *Seçilen Dersler* and the *Transkript*, and works out weighted scores and averages by the regulation. No `chrome.*` calls, so it is tested on its own. |
+| `grades-view.js` | The weighted score and letter under each course on *Seçilen Dersler*, and the term average above them. |
+| `transcript-view.js` | The "what if" letter lists on the *Transkript* page. |
+| `settings.js` | Which features are on, shared by every part. |
 | `quiz.js` | Quiz helpers shared by every part: matches a quiz from a course's *Sınavlar* tab with its dates from the exam site. |
 | `esinav.js` | Runs on the exam site (`esinav.sabis.sakarya.edu.tr`). Only reads the quiz info and *Sınav Listesi* pages you open, for their start and end times. It never clicks anything there. |
 | `list-view.js` / `list-view.css` | The list in the popup, plus the helpers the SABİS page shares with it. |
@@ -124,7 +154,7 @@ After the first sync, the list keeps itself up to date whenever you use SABİS.
 | `popup.html` / `popup.js` / `popup.css` | The popup you see when you click the icon. |
 | `manifest.json` | Chrome extension manifest (Manifest V3). |
 | `_locales/tr/messages.json` | All interface texts (Turkish). |
-| `tests/` | Parser tests with made-up pages that have the same structure as SABİS. |
+| `tests/` | Parser, grade and settings tests with made-up pages that have the same structure as SABİS. |
 
 Data is stored with `chrome.storage.local`, so it stays in your browser.
 
@@ -167,6 +197,10 @@ Full policy: [PRIVACY.md](PRIVACY.md) (Turkish and English).
 - On the exam site it only reads the pages you open yourself. It never opens, starts or clicks anything there.
 - It **never** reads, stores or sends your password. You log in to SABİS yourself.
 - Homework and exam data stays **in your browser only**. Nothing is sent to any other server.
+- Grades are worked out from the page you are looking at and **never stored**; only each course's
+  AKTS is kept.
+- Every feature can be turned off in the popup's settings. With quizzes off, the exam site is not
+  read; with automatic sync off, the extension only contacts SABİS when you press *Güncelle*.
 - Sync makes a few requests to SABİS, one course at a time with a short pause between them, to keep the load on the university's server light. Automatic sync runs at most once every 3 hours, and only while you have SABİS open and are logged in.
 
 ## Feedback
