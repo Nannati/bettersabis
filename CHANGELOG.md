@@ -10,12 +10,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Grades on *Seçilen Dersler*: under each course's grade table, the weighted score so far
   (for example 37,3 / 50 while the Final is still to come) and the letter grade.
-- Before SABİS publishes a letter you can pick the one you expect. A bar above the courses shows
-  the term average with each course's AKTS, the way Sakarya's regulation computes it
-  (AA 4 … FD 0,5, FF 0), marked *tahmini* while it uses a letter you picked. It works for past
-  terms too, with the year and term picker.
+- Once SABİS publishes the letters, a bar above the courses shows the term average with each
+  course's AKTS, the way Sakarya's regulation computes it (AA 4 … FD 0,5, FF 0). It works for
+  past terms too, with the year and term picker.
 - Each course's AKTS is read once from its course page. Only when SABİS gives none (a course
   without a group) can it be typed in.
+- "What if" on the *Transkript* page: each letter becomes a list, also for courses not taken
+  yet (ALMADI). Pick another letter and every term's *Dönem Sonu* and *Genel* rows are worked out
+  again, with the changed values highlighted and the overall average before → after above the
+  terms. Nothing is saved: a button, or a page refresh, brings back the real letters.
 
 ## [1.7.1] - 2026-12-12
 
