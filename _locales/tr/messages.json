@@ -247,5 +247,12 @@
   "termAverageCoursesTitle": {"message": "Harf notu veya AKTS'si olmayan dersler hesaba katılmaz"},
   "termAverageEmpty": {"message": "Ortalamayı görmek için derslerde beklediğiniz harfi seçin."},
   "termAverageNote": {"message": "BetterSABIS · resmi değildir"},
-  "termAverageNoteTitle": {"message": "AKTS × harf katsayısı ile hesaplanır (AA 4 … FF 0). Resmi ortalamanız Transkript sayfasındadır."}
+  "termAverageNoteTitle": {"message": "AKTS × harf katsayısı ile hesaplanır (AA 4 … FF 0). Resmi ortalamanız Transkript sayfasındadır."},
+
+  "transcriptWhatIfLabel": {"message": "Not senaryosu", "description": "Bar above the terms on the Transkript page."},
+  "transcriptWhatIfHelp": {"message": "Harf notlarını değiştirip ortalamanızın nasıl değişeceğini görün. Hiçbir şey kaydedilmez."},
+  "transcriptOverall": {"message": "Genel ortalama: $FROM$ → $TO$", "placeholders": {"from": {"content": "$1"}, "to": {"content": "$2"}}},
+  "transcriptReset": {"message": "Gerçek notlara dön"},
+  "transcriptWas": {"message": "SABİS: $V$", "placeholders": {"v": {"content": "$1"}}},
+  "transcriptLetterLabel": {"message": "Başarı notu"}
 }
