@@ -1,6 +1,7 @@
-// BetterSABIS — grade calculations for the "Seçilen Dersler" page (/Ders, /Ders/{year}/{term}).
-// Reads the grade table on each course card and works out the weighted score so far and the
-// term average. Nothing here touches chrome.*: grades-view.js shows the results.
+// BetterSABIS — grade calculations for "Seçilen Dersler" (/Ders, /Ders/{year}/{term}) and the
+// Transkript page. Reads the grade tables and works out the weighted score so far, the term
+// average and the transcript totals. Nothing here touches chrome.*: grades-view.js and
+// transcript-view.js show the results.
 //
 // Rules from Sakarya University's undergraduate regulation (Resmi Gazete 30797, 10.06.2019):
 // - Madde 16: letter grades and their coefficients. DZ (devamsız) and GR (sınava girmedi)
@@ -133,7 +134,82 @@
     return null;
   }
 
+  // The Transkript page: one table per curriculum term ("1. Yarıyıl" …). Each course is listed
+  // once, in its planned term, with its latest letter ("ALMADI" when not taken yet). A "*"
+  // after the name marks a course that is not part of the average.
+  // Returns [{ title, courses: [{ name, letter, akts, excluded, cell }],
+  //            footer: { term, overall } }], each footer row { akts, weighted, average } cells.
+  function parseTranscript(doc) {
+    const terms = [];
+    for (const table of doc.querySelectorAll('table')) {
+      const headers = [...table.querySelectorAll('thead td, thead th')].map((c) => lower(c.textContent));
+      const iLetter = headers.indexOf('başarı notu');
+      const iAkts = headers.indexOf('akts');
+      if (iLetter < 0 || iAkts < 0) continue;
+
+      const courses = [];
+      for (const tr of table.querySelectorAll('tbody tr')) {
+        const tds = tr.querySelectorAll('td');
+        if (tds.length <= Math.max(iLetter, iAkts)) continue;
+        const spans = [...tds[0].querySelectorAll('span')];
+        const excluded = spans.some((s) => norm(s.textContent) === '*');
+        // The name, without the "*" and the elective group label that follow it.
+        let name = norm(tds[0].textContent);
+        for (const s of spans.reverse()) {
+          const st = norm(s.textContent);
+          if (st && name.endsWith(st)) name = norm(name.slice(0, -st.length));
+        }
+        courses.push({
+          name,
+          letter: norm(tds[iLetter].textContent).toUpperCase(),
+          akts: parseNumber(tds[iAkts].textContent) || 0,
+          excluded,
+          cell: tds[iLetter],
+        });
+      }
+
+      const footer = {};
+      for (const tr of table.querySelectorAll('tfoot tr')) {
+        const tds = tr.querySelectorAll('td');
+        if (tds.length < 4) continue;
+        const label = lower(tds[0].textContent);
+        const key = label.startsWith('dönem sonu') ? 'term' : label.startsWith('genel') ? 'overall' : null;
+        if (key) footer[key] = { akts: tds[1], weighted: tds[2], average: tds[3] };
+      }
+
+      terms.push({ title: norm(table.closest('.card')?.querySelector('.card-label')?.textContent), courses, footer });
+    }
+    return terms;
+  }
+
+  // Each term's own totals (Dönem Sonu) and the running totals up to it (Genel), as SABİS
+  // shows them under each transcript table. letterOf(course) gives the letter to count with.
+  // Returns [{ term: { akts, weighted, average }, overall: { … } }], average 0 without AKTS.
+  function transcriptTotals(terms, letterOf = (c) => c.letter) {
+    const totals = (akts, weighted) => ({
+      akts,
+      weighted: Math.round(weighted * 100) / 100,
+      average: akts ? roundAverage(weighted / akts) : 0,
+    });
+    let allAkts = 0;
+    let allWeighted = 0;
+    return terms.map((term) => {
+      let akts = 0;
+      let weighted = 0;
+      for (const c of term.courses) {
+        const letter = letterOf(c);
+        if (c.excluded || !countsInAverage(letter) || !(c.akts > 0)) continue;
+        akts += c.akts;
+        weighted += COEFFICIENTS[letter] * c.akts;
+      }
+      allAkts += akts;
+      allWeighted += weighted;
+      return { term: totals(akts, weighted), overall: totals(allAkts, allWeighted) };
+    });
+  }
+
   window.BetterSabisGrades = {
     COEFFICIENTS, LETTERS, parseNumber, countsInAverage, parseGradeCards, scoreSoFar, roundAverage, termAverage, parseAkts,
+    parseTranscript, transcriptTotals,
   };
 })();
