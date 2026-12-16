@@ -47,8 +47,6 @@
     <main>
       <div class="upcoming"></div>
       <div class="undated" hidden></div>
-      <button class="toggle-past" hidden>${ICONS.chevron}<span></span></button>
-      <div class="past" hidden></div>
     </main>
     <footer>
       <span class="last-sync"></span>
@@ -145,8 +143,9 @@
       return {
         kind: 'exam', id: e.id, title: examTitle(e.title), tag: e.type,
         code: e.code || '', course: examTitle(e.title), where, seat: e.seat || '', end: e.end,
-        meta: [where, e.seat && t('seat', e.seat)].filter(Boolean).join(' · '),
-        metaTitle: [e.code, e.place].filter(Boolean).join(' · '),
+        // Short in the list: the room ("Amf4") and seat; the whole place is in the tooltip.
+        meta: [where.split(/\s+-\s+|,/)[0].trim(), e.seat && t('seat', e.seat)].filter(Boolean).join(' · '),
+        metaTitle: [e.code, e.place || where].filter(Boolean).join(' · '),
         at: e.start, start: e.start, url: EXAM_CALENDAR, done: false, withTime: e.timeKnown,
       };
     });
@@ -234,7 +233,8 @@
     return { day, classes, title };
   }
 
-  // One line about the class going on now, or the next one.
+  // One short line about the class going on now, or the next one: when, room, then the course
+  // name last, so a long name is what gets cut off.
   function nextClassLine(schedule, now = Date.now()) {
     const ahead = (schedule || []).filter((c) => c.end > now).sort((a, b) => a.start - b.start);
     const c = ahead[0];
@@ -287,7 +287,6 @@
 
     let state = { assignments: {}, exams: {}, done: {}, lastSync: null };
     let filter = 'all';
-    let showPast = false;
 
     let tags = {};
 
@@ -374,13 +373,11 @@
       const shown = all.filter((it) => filter === 'all' || it.kind === filter);
       const isOpen = (it) => !it.done && it.at > now;
       const upcoming = shown.filter(isOpen).sort((x, y) => x.at - y.at);
-      const past = shown.filter((it) => !isOpen(it)).sort((x, y) => y.at - x.at);
 
       const open = all.filter(isOpen);
       const hwCount = open.filter((it) => it.kind === 'hw').length;
       const examCount = open.filter((it) => it.kind === 'exam').length;
-      const soon = open.filter((it) => it.at - now < 7 * DAY).length;
-      q('.summary').textContent = open.length ? t('summary', hwCount, examCount, soon) : t('nothingDue');
+      q('.summary').textContent = open.length ? t('summary', hwCount, examCount) : t('nothingDue');
 
       app.querySelectorAll('.filters button').forEach((b) => {
         const active = b.dataset.filter === filter;
@@ -394,21 +391,18 @@
       else renderGroups(up, upcoming, true);
       renderUndated(q('.undated'), filter === 'hw' ? [] : undatedQuizzes(state), options.open);
 
-      const toggle = q('.toggle-past');
-      toggle.hidden = past.length === 0;
-      toggle.classList.toggle('open', showPast);
-      toggle.querySelector('span').textContent = t('pastToggle', past.length);
-      const pastEl = q('.past');
-      pastEl.hidden = !showPast;
-      if (showPast && past.length) renderGroups(pastEl, past, false);
-      else pastEl.replaceChildren();
+      // Done and past items are not listed here; the full page has them.
 
-      q('.last-sync').textContent = state.lastSync ? t('lastSync', timeAgo(state.lastSync)) : t('neverSynced');
+      // Just "29 dk önce"; the tooltip says what it is.
+      const lastSync = q('.last-sync');
+      lastSync.textContent = state.lastSync ? timeAgo(state.lastSync) : t('neverSynced');
+      lastSync.title = state.lastSync ? t('lastSync', timeAgo(state.lastSync)) : '';
 
       const line = nextClassLine(state.schedule);
       const nc = q('.next-class');
       nc.hidden = !line;
       nc.textContent = line;
+      nc.title = line; // the whole line, when a long name is cut off
       nc.classList.toggle('now', line.startsWith(t('classNowPrefix')));
     }
 
@@ -476,7 +470,6 @@
     }
 
     q('.sync').addEventListener('click', sync);
-    q('.toggle-past').addEventListener('click', () => { showPast = !showPast; render(); });
     const openLink = q('.open-sabis');
     if (openLink) {
       openLink.addEventListener('click', (e) => {

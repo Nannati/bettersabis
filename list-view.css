@@ -124,9 +124,7 @@
 /* The class going on now, or the next one */
 
 .next-class {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: block; /* not flex: the "…" at the end only works on a block */
   margin: -2px 16px 10px;
   overflow: hidden;
   white-space: nowrap;
@@ -134,7 +132,16 @@
   color: var(--muted);
   font-size: 12px;
 }
-.next-class::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--faint); }
+.next-class::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 8px 1px 0;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--faint);
+}
 .next-class.now { color: var(--text); }
 .next-class.now::before { background: var(--ok); }
 .next-class[hidden] { display: none; }
@@ -274,25 +281,9 @@
 .amber .pill { background: var(--amber-bg); color: var(--amber); }
 .when { font-size: 11px; color: var(--faint); white-space: nowrap; }
 
-.done .title, .past .title { color: var(--muted); }
+.done .title { color: var(--muted); }
 .done .title { text-decoration: line-through; text-decoration-color: var(--faint); }
-.done .pill, .past .pill { background: transparent; color: var(--faint); padding: 0; }
-
-/* Past toggle */
-
-.toggle-past {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 14px auto 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 550;
-}
-.toggle-past:hover { color: var(--text); }
-.toggle-past svg { width: 12px; height: 12px; transition: transform .15s; }
-.toggle-past.open svg { transform: rotate(90deg); }
-.toggle-past[hidden] { display: none; }
+.done .pill { background: transparent; color: var(--faint); padding: 0; }
 
 /* Empty state */
 

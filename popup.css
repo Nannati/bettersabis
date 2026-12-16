@@ -1,6 +1,13 @@
 /* The toolbar popup: a fixed-width window around the shared list view (list-view.css). */
 body { margin: 0; width: 360px; }
 
+/* In the popup the header buttons are icons, with their names in tooltips, so the summary
+   stays on one line. */
+.app.popup .sync { width: 30px; padding: 0; justify-content: center; flex: none; }
+.app.popup .sync span { display: none; }
+.app.popup .heading { min-width: 0; }
+.app.popup .summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* Settings: the gear next to "Güncelle" and the panel it opens (popup.js). */
 .app footer a[hidden] { display: none; }
 .app .settings-open {

@@ -95,11 +95,11 @@
   "classNowShort": { "message": "şimdi" },
   "classNowPrefix": { "message": "Şimdi derste" },
   "classNow": {
-    "message": "Şimdi derste: $NAME$ · $ROOM$ · bitiş $END$",
+    "message": "Şimdi derste · $ROOM$ · bitiş $END$ · $NAME$",
     "placeholders": { "name": { "content": "$1" }, "room": { "content": "$2" }, "end": { "content": "$3" } }
   },
   "classNext": {
-    "message": "Sonraki ders: $WHEN$ · $NAME$ · $ROOM$",
+    "message": "$WHEN$ · $ROOM$ · $NAME$",
     "placeholders": { "when": { "content": "$1" }, "name": { "content": "$2" }, "room": { "content": "$3" } }
   },
   "tomorrowAt": {
@@ -116,8 +116,8 @@
   "filterExams": { "message": "Sınavlar" },
 
   "summary": {
-    "message": "$HW$ ödev · $EXAMS$ sınav · $WEEK$ tanesi bu hafta",
-    "placeholders": { "hw": { "content": "$1" }, "exams": { "content": "$2" }, "week": { "content": "$3" } }
+    "message": "$HW$ ödev · $EXAMS$ sınav",
+    "placeholders": { "hw": { "content": "$1" }, "exams": { "content": "$2" } }
   },
   "nothingDue": { "message": "Yaklaşan bir şey yok" },
   "emptyTitle": { "message": "Henüz ödev veya sınav yok" },
@@ -225,7 +225,7 @@
   "icsDoneClasses": {"message": "$N$ ödev/sınav ve $C$ ders saati indirildi. Dosyayı açarak veya takviminizde İçe aktar ile ekleyin.", "placeholders": {"n": {"content": "$1"}, "c": {"content": "$2"}}},
   "icsClassNote": {"message": "Ders Programı"},
   "icsClassCategory": {"message": "Ders"},
-  "openPage": {"message": "Tüm sayfayı aç"},
+  "openPage": {"message": "Tüm sayfa"},
   "openPageTitle": {"message": "Ödevler ve Sınavlar sayfasını SABİS içinde aç"},
 
   "gradeScoreLabel": {"message": "Ağırlıklı puan", "description": "Under each course's grade table on Seçilen Dersler."},
