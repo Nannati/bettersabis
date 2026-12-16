@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-16
+
 ### Added
 
 - Grades on *Seçilen Dersler*: under each course's grade table, the weighted score so far
@@ -153,6 +155,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Mark as done, toolbar badge and a reminder 24 hours before each deadline.
 - Turkish interface via `chrome.i18n`.
 
+[Unreleased]: https://github.com/Nannati/bettersabis/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/Nannati/bettersabis/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/Nannati/bettersabis/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/Nannati/bettersabis/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Nannati/bettersabis/compare/v1.5.0...v1.6.0
