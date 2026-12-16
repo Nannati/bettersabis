@@ -22,6 +22,7 @@
         "https://obs.sabis.sakarya.edu.tr/*"
       ],
       "js": [
+        "settings.js",
         "quiz.js",
         "list-view.js",
         "page-view.js",
@@ -37,6 +38,7 @@
         "https://esinav.sabis.sakarya.edu.tr/*"
       ],
       "js": [
+        "settings.js",
         "quiz.js",
         "esinav.js"
       ],

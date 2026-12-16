@@ -168,6 +168,7 @@
   }
 
   async function start() {
+    if (!(await window.BetterSabisSettings.load()).grades) return;
     const s = await chrome.storage.local.get(['courseAkts', 'courseAktsTyped']);
     akts = s.courseAkts || {};
     typed = s.courseAktsTyped || {};

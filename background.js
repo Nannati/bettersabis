@@ -3,7 +3,7 @@
 // deadline or an exam, tells you about new homework, and asks an open SABİS tab to
 // sync now and then.
 
-importScripts('quiz.js');
+importScripts('quiz.js', 'settings.js');
 
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';
 const DAY = 24 * 60 * 60 * 1000;
@@ -55,18 +55,19 @@ async function readQuizzes() {
 }
 
 async function refresh() {
+  const on = await BetterSabisSettings.load();
   const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'notified']);
   const assignments = s.assignments || {};
   const exams = s.exams || {};
   const notified = s.notified || {};
   const now = Date.now();
-  const quizzes = await readQuizzes();
+  const quizzes = on.quizzes ? await readQuizzes() : [];
   const quizIds = new Set(quizzes.map((q) => q.id));
 
   const open = upcoming(assignments, exams, s.done || {}, now, quizzes);
   const soon = open.filter((it) => it.at - now < 3 * DAY);
 
-  await chrome.action.setBadgeText({ text: soon.length ? String(soon.length) : '' });
+  await chrome.action.setBadgeText({ text: on.badge && soon.length ? String(soon.length) : '' });
   await chrome.action.setBadgeBackgroundColor({
     color: soon.some((it) => it.at - now < DAY) ? '#F64E60' : '#FFA800',
   });
@@ -74,13 +75,16 @@ async function refresh() {
   let changed = false;
   for (const it of open) {
     if (it.at - now < DAY && !notified[it.id]) {
-      chrome.notifications.create(it.id, {
-        type: 'basic',
-        iconUrl: 'icons/icon128.png',
-        title: it.title,
-        message: it.message,
-        priority: 2,
-      });
+      // With reminders off it still counts as reminded, so turning them on later stays quiet.
+      if (on.reminders) {
+        chrome.notifications.create(it.id, {
+          type: 'basic',
+          iconUrl: 'icons/icon128.png',
+          title: it.title,
+          message: it.message,
+          priority: 2,
+        });
+      }
       notified[it.id] = now;
       changed = true;
     }
@@ -96,7 +100,7 @@ async function refresh() {
 
 // New homework: after a sync, compare the saved homework with what was there before.
 // Only courses that were already known count, so the very first sync stays quiet.
-function notifyNewHomework(change, coursesChange) {
+function notifyNewHomework(change, coursesChange, alerts = true) {
   const before = change.oldValue || {};
   const after = change.newValue || {};
   const known = (coursesChange && coursesChange.oldValue) || {};
@@ -108,6 +112,7 @@ function notifyNewHomework(change, coursesChange) {
   logChanges(fresh.map((a) => ({
     kind: 'new-hw', id: a.id, title: a.title, code: a.code, course: a.courseName, when: a.end, at: now,
   })));
+  if (!alerts) return;
 
   if (fresh.length > 3) {
     chrome.notifications.create('new|many', {
@@ -147,8 +152,9 @@ const examKey = (e) => `${e.code}|${e.title}|${e.type}`;
 const examPlace = (e) =>
   [(e.place || '').split('/').pop() || e.room, e.seat && t('seat', e.seat)].filter(Boolean).join(' · ');
 
-function notifyExamChanges(change) {
+function notifyExamChanges(change, alerts = true) {
   if (!change.oldValue) return;
+  const notify = alerts ? notifyNow : () => {};
   const before = new Map(Object.values(change.oldValue).map((e) => [examKey(e), e]));
   const now = Date.now();
   const log = [];
@@ -177,7 +183,7 @@ function notifyExamChanges(change) {
 
 // New quizzes: only in courses whose quizzes were read before, so the first sync stays quiet.
 // A quiz that is known to be over is not announced.
-function notifyNewQuizzes(change, syncedChange) {
+function notifyNewQuizzes(change, syncedChange, alerts = true) {
   const before = change.oldValue || {};
   const known = (syncedChange && syncedChange.oldValue) || {};
   const now = Date.now();
@@ -188,12 +194,13 @@ function notifyNewQuizzes(change, syncedChange) {
     const { code } = BetterSabisQuiz.splitQuizTitle(q.title);
     return { kind: 'new-quiz', id: `quiz|${q.key}`, title: q.title, code, when: q.start, at: now };
   }));
+  if (!alerts) return;
   for (const q of fresh.slice(0, 3)) {
-    notify(`quiz|${q.key}`, t('notifyNewQuizTitle', q.title), t('notifyNewQuizText'));
+    notifyNow(`quiz|${q.key}`, t('notifyNewQuizTitle', q.title), t('notifyNewQuizText'));
   }
 }
 
-function notify(id, title, message) {
+function notifyNow(id, title, message) {
   chrome.notifications.create(id, { type: 'basic', iconUrl: 'icons/icon128.png', title, message, priority: 1 });
 }
 
@@ -218,12 +225,18 @@ chrome.alarms.onAlarm.addListener((a) => {
   askForAutoSync();
 });
 
-chrome.storage.onChanged.addListener((changes, area) => {
+chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'local') return;
-  if (changes.assignments) notifyNewHomework(changes.assignments, changes.courses);
-  if (changes.exams) notifyExamChanges(changes.exams);
-  if (changes.quizzes) notifyNewQuizzes(changes.quizzes, changes.quizzesSynced);
-  if (changes.assignments || changes.exams || changes.done || changes.quizzes || changes.quizDates) refresh();
+  const on = await BetterSabisSettings.load();
+  if (changes.assignments) notifyNewHomework(changes.assignments, changes.courses, on.alerts);
+  if (changes.exams) notifyExamChanges(changes.exams, on.alerts);
+  if (changes.quizzes) notifyNewQuizzes(changes.quizzes, changes.quizzesSynced, on.alerts);
+  if (changes.settings) {
+    // Quizzes turned off: forget the ones read so far, so they leave every list.
+    const was = (changes.settings.oldValue || {}).quizzes !== false;
+    if (was && !on.quizzes) chrome.storage.local.remove(['quizzes', 'quizDates', 'quizzesSynced']);
+  }
+  if (changes.assignments || changes.exams || changes.done || changes.quizzes || changes.quizDates || changes.settings) refresh();
 });
 
 chrome.notifications.onClicked.addListener(async (id) => {

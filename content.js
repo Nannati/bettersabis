@@ -260,6 +260,8 @@
   if (!inExtension) return;
 
   const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+  const Settings = window.BetterSabisSettings;
+  let on = { ...Settings.DEFAULTS }; // which features are on, read when the page opens
 
   // results: [{ grupId, code, name, assignments: [...] }]
   async function saveCourses(results, fullSync) {
@@ -340,7 +342,7 @@
     let lastSig = '';
     let lastQuizSig = '';
     const check = () => {
-      const quizzes = parseQuizzes(container, grupId);
+      const quizzes = on.quizzes ? parseQuizzes(container, grupId) : null;
       if (quizzes !== null && JSON.stringify(quizzes) !== lastQuizSig) {
         lastQuizSig = JSON.stringify(quizzes);
         saveQuizzes([{ grupId, quizzes }]).catch(() => {});
@@ -382,6 +384,7 @@
   }
 
   async function syncAll() {
+    const { quizzes: readQuizzes } = await Settings.load();
     let listDoc;
     try {
       listDoc = await getDoc('/Ders');
@@ -426,7 +429,7 @@
         results.push({ grupId, code, name, assignments: list });
 
         // Quizzes are a bonus: if this tab can't be read, the course still counts.
-        try {
+        if (readQuizzes) try {
           await sleep(150);
           const quizzes = parseQuizzes(await loadTab('/Sinav/Grup'), grupId);
           if (quizzes !== null) quizResults.push({ grupId, quizzes });
@@ -563,6 +566,7 @@
   const AUTO_SYNC_RETRY = 10 * 60 * 1000;
 
   async function maybeAutoSync() {
+    if (!(await Settings.load()).autoSync) return;
     const { lastSync = 0, autoSyncTried = 0 } = await chrome.storage.local.get(['lastSync', 'autoSyncTried']);
     const now = Date.now();
     if (now - lastSync < AUTO_SYNC_EVERY || now - autoSyncTried < AUTO_SYNC_RETRY) return;
@@ -588,9 +592,12 @@
     }
   });
 
-  watchCoursePage().catch(() => {});
-  watchExamPage();
-  watchProgramPage();
-  watchMenuPage();
-  setTimeout(maybeAutoSync, 2000); // let the SABİS page finish loading first
+  Settings.load().then((settings) => {
+    on = settings;
+    watchCoursePage().catch(() => {});
+    watchExamPage();
+    watchProgramPage();
+    if (on.menuPage) watchMenuPage();
+    setTimeout(maybeAutoSync, 2000); // let the SABİS page finish loading first
+  }).catch(() => {});
 })();

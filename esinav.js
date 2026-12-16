@@ -69,6 +69,7 @@
   }
 
   let lastSig = '';
+  let observer = null;
   const check = () => {
     if (!(chrome.runtime && chrome.runtime.id)) { observer.disconnect(); return; }
     const one = parseQuizPage(document, location.href);
@@ -78,8 +79,12 @@
     lastSig = sig;
     saveDates(list).catch(() => {});
   };
-  const observer = new MutationObserver(check);
-  check();
-  observer.observe(document.body, { childList: true, subtree: true });
-  setTimeout(() => observer.disconnect(), 30e3); // the page is complete by then
+  // Only while quizzes are on in the settings.
+  window.BetterSabisSettings.load().then((settings) => {
+    if (!settings.quizzes) return;
+    observer = new MutationObserver(check);
+    check();
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => observer.disconnect(), 30e3); // the page is complete by then
+  }).catch(() => {});
 })();
