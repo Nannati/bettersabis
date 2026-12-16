@@ -566,15 +566,18 @@
   const AUTO_SYNC_RETRY = 10 * 60 * 1000;
 
   async function maybeAutoSync() {
-    if (!(await Settings.load()).autoSync) return;
-    const { lastSync = 0, autoSyncTried = 0 } = await chrome.storage.local.get(['lastSync', 'autoSyncTried']);
-    const now = Date.now();
-    if (now - lastSync < AUTO_SYNC_EVERY || now - autoSyncTried < AUTO_SYNC_RETRY) return;
-    await chrome.storage.local.set({ autoSyncTried: now });
+    // A tab left open while the extension was reloaded has lost its link to Chrome: then
+    // every chrome.* call fails, and the new copy of the extension takes over after a reload.
+    if (!(chrome.runtime && chrome.runtime.id)) return;
     try {
+      if (!(await Settings.load()).autoSync) return;
+      const { lastSync = 0, autoSyncTried = 0 } = await chrome.storage.local.get(['lastSync', 'autoSyncTried']);
+      const now = Date.now();
+      if (now - lastSync < AUTO_SYNC_EVERY || now - autoSyncTried < AUTO_SYNC_RETRY) return;
+      await chrome.storage.local.set({ autoSyncTried: now });
       await syncAll();
     } catch {
-      // Not logged in or SABİS unreachable: try again later.
+      // Not logged in, SABİS unreachable, or the extension was reloaded: try again later.
     }
   }
 
