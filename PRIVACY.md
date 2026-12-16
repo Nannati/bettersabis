@@ -30,6 +30,11 @@ açık SABİS sekmenizde, sizin oturumunuzla, SABİS sayfasının kendisinin yap
 yapar (dersler, ödevler, sınavlar, ders programı). Sınav sitesinde hiçbir şeye tıklamaz ve hiçbir
 sınavı başlatmaz.
 
+**Ayarlar:** Açılır penceredeki "Ayarlar" bölümünden her özelliği kapatabilirsiniz; seçimleriniz
+tarayıcınızda saklanır. Kısa sınavları kapatırsanız kayıtlı kısa sınavlar silinir ve sınav sitesi
+okunmaz. Otomatik güncellemeyi kapatırsanız eklenti SABİS'e yalnızca siz "Güncelle"ye bastığınızda
+istek yapar.
+
 **Verileri silmek:** Eklentiyi kaldırdığınızda tüm verileri Chrome tarafından silinir.
 
 **İletişim:** Sorular için GitHub'da bir issue açabilirsiniz:
@@ -53,5 +58,8 @@ information system. It is not affiliated with Sakarya University or BAUM.
 - **Requests to SABİS:** when you press "Güncelle", or during automatic sync, the extension makes the
   same requests the SABİS page itself makes, in your open SABİS tab with your session. It never
   clicks anything on the exam site and never starts an exam.
+- **Settings:** each feature can be turned off under "Ayarlar" in the popup; your choices are kept
+  in your browser. With quizzes off, saved quizzes are deleted and the exam site is not read. With
+  automatic sync off, the extension only makes requests to SABİS when you press "Güncelle".
 - **Deleting your data:** removing the extension deletes all of its data.
 - **Contact:** open an issue at https://github.com/Nannati/bettersabis/issues

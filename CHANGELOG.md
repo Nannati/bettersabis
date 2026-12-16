@@ -19,6 +19,21 @@ and the project uses [Semantic Versioning](https://semver.org/).
   yet (ALMADI). Pick another letter and every term's *Dönem Sonu* and *Genel* rows are worked out
   again, with the changed values highlighted and the overall average before → after above the
   terms. Nothing is saved: a button, or a page refresh, brings back the real letters.
+- Settings: *Ayarlar* in the popup's footer turns each feature on or off: the *Ödevler ve
+  Sınavlar* page in SABİS, the grade helper, the transcript what-if, automatic sync, quizzes,
+  reminders, new-item alerts and the toolbar badge. All are on by default. Turning quizzes off
+  also deletes the saved quizzes.
+
+### Changed
+
+- A calmer popup: *Güncelle* and *Ayarlar* are icon buttons at the top right, the summary is
+  just "2 ödev · 1 sınav", an exam shows only its room and seat (the whole place is in its
+  tooltip), the next class reads "Yarın 09:00 · Derslik 1102 · Course name", and the footer says "29 dk önce" and *Tüm sayfa*.
+
+### Removed
+
+- *Tamamlanan ve geçmiş* in the popup: it lists only what is still to do. Done and past items are
+  still on the *Ödevler ve Sınavlar* page.
 
 ## [1.7.1] - 2026-12-12
 
