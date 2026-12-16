@@ -1,2 +1,90 @@
 /* The toolbar popup: a fixed-width window around the shared list view (list-view.css). */
 body { margin: 0; width: 360px; }
+
+/* Settings: the gear next to "Güncelle" and the panel it opens (popup.js). */
+.app footer a[hidden] { display: none; }
+.app .settings-open {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.app .settings-open:hover { background: var(--hover); }
+.app .settings-open[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.app .settings-open svg { width: 15px; height: 15px; }
+.app .settings-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-weight: 550;
+}
+.app .settings-back:hover { text-decoration: underline; }
+.app .settings-back svg { width: 14px; height: 14px; }
+
+.app:not(.show-settings) > .settings { display: none; }
+.app.show-settings > :not(header):not(.settings):not(footer) { display: none; }
+
+.app .settings { padding: 4px 16px 12px; }
+.app .settings-head { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+.app .settings-head h2 { margin: 0; font-size: 14px; font-weight: 650; }
+.app .settings h3 {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.app .settings-group {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.app .setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.app .setting + .setting { border-top: 1px solid var(--border); }
+.app .setting-name { font-weight: 550; }
+
+/* A switch made from a checkbox. */
+.app .setting input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 30px;
+  height: 18px;
+  margin: 0;
+  border-radius: 9px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background .15s;
+}
+.app .setting input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+  transition: transform .15s;
+}
+.app .setting input:checked { background: var(--ink); }
+.app .setting input:checked::before { transform: translateX(12px); background: var(--on-ink); }
+.app .setting input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.app .settings-note { margin: 12px 2px 0; font-size: 11.5px; color: var(--muted); }
