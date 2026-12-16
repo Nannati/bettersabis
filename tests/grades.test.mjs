@@ -99,3 +99,50 @@ test('parseAkts reads the AKTS from a course page', () => {
   assert.equal(parseAkts(parseDocument(read('./fixtures/course-info.html'))), 5);
   assert.equal(parseAkts(parseDocument(read('./fixtures/grades.html'))), null);
 });
+
+// The Transkript page.
+
+const transcript = () => window.BetterSabisGrades.parseTranscript(parseDocument(read('./fixtures/transcript.html')));
+const footerNumbers = (term) => Object.fromEntries(Object.entries(term.footer).map(([key, cells]) =>
+  [key, Object.fromEntries(Object.entries(cells).map(([k, cell]) => [k, parseNumber(cell.textContent)]))]));
+
+test('Transkript: every term with its courses, letters and AKTS', () => {
+  const terms = transcript();
+  assert.deepEqual(terms.map((t) => t.title), ['1. Yarıyıl', '2. Yarıyıl', '3. Yarıyıl']);
+  assert.deepEqual(terms.map((t) => t.courses.length), [6, 4, 2]);
+
+  const strip = ({ cell, ...rest }) => rest;
+  assert.deepEqual(strip(terms[0].courses[0]), { name: 'ÖRNEK DERS A', letter: 'AA', akts: 4, excluded: false });
+  // "*" after the name: not part of the average.
+  assert.deepEqual(strip(terms[0].courses[5]), { name: 'ÖRNEK GİRİŞ DERSİ', letter: 'YT', akts: 2, excluded: true });
+  // An elective not taken yet, with its group label under the name.
+  assert.deepEqual(strip(terms[1].courses[3]), { name: 'SEÇMELİ DERS', letter: 'ALMADI', akts: 5, excluded: false });
+  assert.equal(terms[0].courses[0].cell.textContent, 'AA');
+});
+
+test('transcriptTotals gives the same Dönem Sonu and Genel rows as SABİS', () => {
+  const terms = transcript();
+  const totals = window.BetterSabisGrades.transcriptTotals(terms);
+  assert.deepEqual(totals, terms.map(footerNumbers));
+  assert.deepEqual(totals[1], {
+    term: { akts: 14, weighted: 12, average: 0.86 },     // FF and GR count as 0; ALMADI is left out
+    overall: { akts: 35, weighted: 65.5, average: 1.87 },
+  });
+});
+
+test('transcriptTotals with other letters: what if', () => {
+  const terms = transcript();
+  const [ff, , , elective] = terms[1].courses;
+  const [notTaken] = terms[2].courses;
+  const starred = terms[0].courses[5];
+  const what = new Map([[ff, 'CC'], [notTaken, 'AA'], [elective, 'ALMADI'], [starred, 'AA']]);
+  const totals = window.BetterSabisGrades.transcriptTotals(terms, (c) => what.get(c) ?? c.letter);
+
+  assert.deepEqual(totals[0], { term: { akts: 21, weighted: 53.5, average: 2.55 }, overall: { akts: 21, weighted: 53.5, average: 2.55 } });
+  // 12 + 2 × 4 = 20 over 14 AKTS
+  assert.deepEqual(totals[1].term, { akts: 14, weighted: 20, average: 1.43 });
+  assert.deepEqual(totals[2], {
+    term: { akts: 4, weighted: 16, average: 4 },
+    overall: { akts: 39, weighted: 89.5, average: 2.29 }, // 89,5 / 39 = 2,2948…
+  });
+});
