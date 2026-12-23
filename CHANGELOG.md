@@ -6,6 +6,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- "What if" on *Seçilen Dersler*: until a course's letter is out, its scores can be typed over and
+  the weighted score changes at once. After a failing letter it works for the *Bütünleme* too.
+  Nothing is saved: *Gerçek notlara dön*, or a page refresh, brings back the real scores.
+- A warning when the Final (or *Bütünleme*) typed in is below 40: under the directive of 12.09.2025
+  the course is then failed whatever the total is.
+- *Açıklanan notu ekle* on the *Transkript*: puts in the letters already announced on *Seçilen
+  Dersler* that are not in the transcript yet. A course not found there by the same name (often
+  an elective) is listed, to pick by hand.
+- *Gelecek hafta* in the list, between *Bu hafta* and *Daha sonra*.
+
+### Fixed
+
+- *Bu hafta* counted the next seven days, so on a Tuesday it included the next Monday. It is now
+  the calendar week, Monday to Sunday, in the list and in the summary tile.
+
 ## [1.8.0] - 2026-12-16
 
 ### Added

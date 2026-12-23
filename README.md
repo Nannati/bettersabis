@@ -34,7 +34,7 @@ speakers. The code and documentation are in English.
 
 ### Homework deadlines
 
-- **All courses, one list:** every assignment, grouped by day (*Bugün*, *Yarın*, *Bu hafta*, *Daha sonra*)
+- **All courses, one list:** every assignment, grouped by day (*Bugün*, *Yarın*, *Bu hafta*, *Gelecek hafta*, *Daha sonra*)
 - **Countdown:** red under 2 days, amber under a week
 - **One-click sync:** reads the homework of all courses on *Seçilen Dersler* at once
 - **Automatic sync:** while SABİS is open, the list refreshes itself at most every 3 hours, so you don't have to press *Güncelle*
@@ -75,13 +75,17 @@ speakers. The code and documentation are in English.
 - **Weighted score on *Seçilen Dersler*:** under each course's grade table, the score so far out of
   what has been graded (for example *37,3 / 50* while the Final is still to come). A *Bütünleme*
   takes the place of the Final once it has a score.
+- **"What if" on the scores:** until the letter is out, type a score over the page's (say, the
+  Final) and the total changes at once. A Final below 40 gives a warning, since the course is
+  then failed whatever the total is.
 - **Letter grade and term average:** each course shows its letter once SABİS publishes it, and a
   bar above the courses shows the term average, weighted by AKTS the way Sakarya's regulation
   does it (AA 4 … FF 0). Past terms work too, with SABİS's year and term picker.
 - **AKTS** is read once from each course's page; only when SABİS gives none can it be typed in.
 - **"What if" on the *Transkript*:** each letter becomes a list, also for courses not taken yet.
   Pick another letter and every term's *Dönem Sonu* and *Genel* rows are worked out again, with the
-  changed values highlighted and *Genel ortalama: 1,87 → 2,40* above the terms. Nothing is saved:
+  changed values highlighted and *Genel ortalama: 1,87 → 2,40* above the terms. Letters already
+  announced on *Seçilen Dersler* can be put in with one button. Nothing is saved:
   *Gerçek notlara dön*, or a page refresh, brings back the real letters.
 - Your grades are never stored: they are read from the page each time.
 

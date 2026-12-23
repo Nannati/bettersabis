@@ -1,6 +1,6 @@
 # BetterSABIS — Gizlilik Politikası / Privacy Policy
 
-Son güncelleme / Last updated: 16 Aralık 2026
+Son güncelleme / Last updated: 23 Aralık 2026
 
 ## Türkçe
 
@@ -14,8 +14,9 @@ ders programınız. Bu bilgiler `obs.sabis.sakarya.edu.tr` sayfalarından ve yal
 `esinav.sabis.sakarya.edu.tr` sayfalarından okunur.
 
 **Notlar:** "Seçilen Dersler" sayfasında, sayfada gördüğünüz notlardan ağırlıklı puan ve dönem
-ortalaması hesaplanır; "Transkript" sayfasında harf notlarını değiştirip ortalamanın nasıl
-değişeceğini görebilirsiniz. Notlarınız saklanmaz; yalnızca derslerin AKTS değerleri tarayıcınızda
+ortalaması hesaplanır, başka notlar deneyebilirsiniz; "Transkript" sayfasında harf notlarını değiştirip ortalamanın nasıl
+değişeceğini görebilirsiniz. "Transkript" açıldığında, açıklanan harf notları için "Seçilen
+Dersler" sayfası bir kez okunur. Notlarınız saklanmaz; yalnızca derslerin AKTS değerleri tarayıcınızda
 saklanır.
 
 **Nerede saklanır?**
@@ -50,7 +51,8 @@ information system. It is not affiliated with Sakarya University or BAUM.
   pages on `obs.sabis.sakarya.edu.tr`, and on `esinav.sabis.sakarya.edu.tr` only the pages you open.
 - **Grades:** on "Seçilen Dersler" it works out the weighted score and the term average from the
   grades shown on the page, and on "Transkript" you can try other letters to see how your average
-  would change. Your grades are not stored; only each course's AKTS is kept in your browser.
+  would change. When "Transkript" opens, "Seçilen Dersler" is read once for announced letters. On
+  "Seçilen Dersler" you can also try other scores. Your grades are not stored; only each course's AKTS is kept in your browser.
 - **Where it is stored:** only in your browser (`chrome.storage.local`). Nothing is sent to any
   server, to the developer or to any third party. The extension has no server of its own and no
   analytics, ads or tracking.
