@@ -1,9 +1,9 @@
 // BetterSABIS — background service worker.
 // Keeps the toolbar badge up to date, shows a reminder 24 hours before a homework
-// deadline or an exam, tells you about new homework, and asks an open SABİS tab to
+// deadline, an exam or an own task, tells you about new homework, and asks an open SABİS tab to
 // sync now and then.
 
-importScripts('quiz.js', 'settings.js');
+importScripts('quiz.js', 'settings.js', 'tasks.js');
 
 const SABIS = 'https://obs.sabis.sakarya.edu.tr';
 const DAY = 24 * 60 * 60 * 1000;
@@ -13,9 +13,11 @@ const formatWhen = (ts) => new Date(ts).toLocaleString(t('dateLocale'), {
   day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 });
 
-// Homework, exams and quizzes as one list of upcoming events; `at` is the deadline,
-// the exam start, or the quiz start (its end while it is open).
-function upcoming(assignments, exams, done, now, quizzes = []) {
+// Homework, exams, quizzes and own tasks as one list of upcoming events; `at` is the
+// deadline, the exam start, the quiz start (its end while it is open), or the task's time.
+// `lead` is how long before that the reminder comes, when it isn't 24 hours. A task moved to
+// another time (`set`) is reminded again.
+function upcoming(assignments, exams, done, now, quizzes = [], tasks = {}) {
   const hw = Object.values(assignments)
     .filter((a) => !done[a.id] && a.end > now)
     .map((a) => ({
@@ -46,7 +48,20 @@ function upcoming(assignments, exams, done, now, quizzes = []) {
       message: [q.code, t('notifyQuizWhen', formatWhen(q.start), formatWhen(q.end || q.start))].filter(Boolean).join('\n'),
       url: q.url || `${SABIS}/Ders`,
     }));
-  return [...hw, ...ex, ...qz];
+  const own = Object.values(tasks)
+    .filter((x) => !done[x.id] && x.at > now)
+    .map((x) => {
+      const lead = BetterSabisTasks.reminderLead(x);
+      return {
+        id: x.id,
+        at: x.at,
+        lead,
+        set: x.set,
+        title: t(lead === BetterSabisTasks.HOUR ? 'notifyTaskHourTitle' : 'notifyTitle', x.title),
+        message: `${t('taskTag')} · ${formatWhen(x.at)}`,
+      };
+    });
+  return [...hw, ...ex, ...qz, ...own];
 }
 
 async function readQuizzes() {
@@ -56,15 +71,16 @@ async function readQuizzes() {
 
 async function refresh() {
   const on = await BetterSabisSettings.load();
-  const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'notified']);
+  const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'notified', 'tasks']);
   const assignments = s.assignments || {};
   const exams = s.exams || {};
+  const tasks = s.tasks || {};
   const notified = s.notified || {};
   const now = Date.now();
   const quizzes = on.quizzes ? await readQuizzes() : [];
   const quizIds = new Set(quizzes.map((q) => q.id));
 
-  const open = upcoming(assignments, exams, s.done || {}, now, quizzes);
+  const open = upcoming(assignments, exams, s.done || {}, now, quizzes, tasks);
   const soon = open.filter((it) => it.at - now < 3 * DAY);
 
   await chrome.action.setBadgeText({ text: on.badge && soon.length ? String(soon.length) : '' });
@@ -74,7 +90,7 @@ async function refresh() {
 
   let changed = false;
   for (const it of open) {
-    if (it.at - now < DAY && !notified[it.id]) {
+    if (it.at - now < (it.lead ?? DAY) && !(notified[it.id] > (it.set || 0))) {
       // With reminders off it still counts as reminded, so turning them on later stays quiet.
       if (on.reminders) {
         chrome.notifications.create(it.id, {
@@ -90,7 +106,7 @@ async function refresh() {
     }
   }
   for (const id of Object.keys(notified)) {
-    if (!assignments[id] && !exams[id] && !quizIds.has(id)) {
+    if (!assignments[id] && !exams[id] && !quizIds.has(id) && !tasks[id]) {
       delete notified[id];
       changed = true;
     }
@@ -236,7 +252,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
     const was = (changes.settings.oldValue || {}).quizzes !== false;
     if (was && !on.quizzes) chrome.storage.local.remove(['quizzes', 'quizDates', 'quizzesSynced']);
   }
-  if (changes.assignments || changes.exams || changes.done || changes.quizzes || changes.quizDates || changes.settings) refresh();
+  if (changes.assignments || changes.exams || changes.done || changes.quizzes || changes.quizDates || changes.settings || changes.tasks) refresh();
 });
 
 chrome.notifications.onClicked.addListener(async (id) => {
@@ -249,7 +265,7 @@ chrome.notifications.onClicked.addListener(async (id) => {
     url = (q && q.url) || `${SABIS}/#bettersabis`;
   }
   if (key.startsWith('exam-') || id.startsWith('chg|')) url = `${SABIS}/Sinav/Takvim`;
-  if (id === 'new|many') url = `${SABIS}/#bettersabis`;
+  if (id === 'new|many' || id.startsWith('task|')) url = `${SABIS}/#bettersabis`;
   chrome.tabs.create({ url });
   chrome.notifications.clear(id);
 });

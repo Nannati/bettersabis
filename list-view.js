@@ -1,5 +1,5 @@
 // BetterSABIS — the list view, shared by the toolbar popup and by the page inside SABİS.
-// It shows every assignment and exam grouped by day, with countdowns, filters and
+// It shows every assignment, exam and own task (tasks.js) grouped by day, with countdowns, filters and
 // done checkboxes. Call BetterSabisList.mount(container, options) to show it.
 
 (() => {
@@ -24,6 +24,7 @@
     exam: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v2M12 2.5v2M2.5 6.5h11M3.5 4h9a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
     sync: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.61-3.89M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     chevron: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    plus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
     external: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h6v6M12 4l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
@@ -36,14 +37,17 @@
         <p class="summary" data-i18n="loading"></p>
       </div>
       <button class="sync" data-i18n-title="syncButtonTitle">${ICONS.sync}<span data-i18n="syncButton"></span></button>
+      <button class="add-task" data-i18n-title="taskNew">${ICONS.plus}</button>
     </header>
     <div class="next-class" hidden></div>
     <nav class="filters" role="tablist">
       <button data-filter="all" data-i18n="filterAll" role="tab"></button>
       <button data-filter="hw" data-i18n="filterHomework" role="tab"></button>
       <button data-filter="exam" data-i18n="filterExams" role="tab"></button>
+      <button data-filter="task" data-i18n="filterTasks" role="tab" hidden></button>
     </nav>
     <div class="status" hidden></div>
+    <div class="task-box" hidden></div>
     <main>
       <div class="upcoming"></div>
       <div class="undated" hidden></div>
@@ -136,8 +140,8 @@
     return e;
   }
 
-  // Homework and exams become one kind of list item; `at` is the moment that counts:
-  // the deadline for homework, the start time for an exam.
+  // Homework, exams and own tasks become one kind of list item; `at` is the moment that
+  // counts: the deadline for homework, the start time for an exam, the time set for a task.
   function items(state) {
     const hw = Object.values(state.assignments).map((a) => ({
       kind: 'hw', id: a.id, title: a.title, code: a.code || '', course: titleCase(a.courseName) || '',
@@ -167,7 +171,11 @@
         at: BetterSabisQuiz.quizAt(q, now), url: q.url, done: false, withTime: true,
       };
     });
-    return [...hw, ...exams, ...quizzes];
+    const tasks = Object.values(state.tasks || {}).map((x) => ({
+      kind: 'task', id: x.id, title: x.title, tag: t('taskTag'), code: '', course: '', meta: '',
+      at: x.at, start: x.at, done: !!state.done[x.id], withTime: true,
+    }));
+    return [...hw, ...exams, ...quizzes, ...tasks];
   }
 
   // The latest change per item, if recent: the small "Yeni" / "Yer değişti" /
@@ -255,15 +263,36 @@
     return t('classNext', when, name, c.room);
   }
 
-  // Open homework and exams due within `days` days (used for badges).
+  // "3 ödev · 2 sınav", with " · 1 görev" when there are own tasks too.
+  function countText(key, list) {
+    const count = (kind) => list.filter((it) => it.kind === kind).length;
+    return t(key, count('hw'), count('exam')) + (count('task') ? t('summaryTasks', count('task')) : '');
+  }
+
+  // A tab for own tasks only once there are some.
+  const hasTasks = (state) => Object.keys(state.tasks || {}).length > 0;
+
+  // Opens the form for a task in `box`, in place of one that was open there.
+  // task: the item to change, or null for a new one on `day`.
+  function openTaskForm(box, state, task, day) {
+    box.replaceChildren(BetterSabisTasks.form({
+      task: task && state.tasks[task.id], day, failed: UPDATED_TEXT,
+      onClose: () => { box.hidden = true; box.replaceChildren(); },
+    }));
+    box.hidden = false;
+    box.querySelector('.task-title').focus();
+  }
+
+  // Open homework, exams and tasks due within `days` days (used for badges).
   function countDueSoon(state, days) {
     const now = Date.now();
     return items(state).filter((it) => !it.done && it.at > now && it.at - now < days * DAY).length;
   }
 
   async function readState() {
-    const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'lastSync', 'changes', 'schedule', 'quizzes', 'quizDates']);
+    const s = await chrome.storage.local.get(['assignments', 'exams', 'done', 'lastSync', 'changes', 'schedule', 'quizzes', 'quizDates', 'tasks']);
     return {
+      tasks: s.tasks || {},
       quizzes: s.quizzes || {},
       quizDates: s.quizDates || {},
       schedule: s.schedule || null,
@@ -305,11 +334,11 @@
       row.dataset.kind = it.kind;
       row.dataset.done = it.done ? '1' : '';
 
-      if (it.kind === 'hw') {
+      if (it.kind !== 'exam') {
         const check = el('button', 'check');
         check.innerHTML = ICONS.check;
-        // Once the deadline has passed, the tick can't be changed any more.
-        const locked = left <= 0;
+        // Once a homework deadline has passed, the tick can't be changed any more.
+        const locked = it.kind === 'hw' && left <= 0;
         check.disabled = locked;
         check.title = locked ? t(it.done ? 'doneLabel' : 'deadlinePassed')
           : it.done ? t('markNotDone') : t('markDone');
@@ -323,7 +352,7 @@
       }
 
       const body = el('div', 'body');
-      body.title = t(it.quiz ? 'openQuizPage' : it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
+      body.title = t(it.kind === 'task' ? 'taskEdit' : it.quiz ? 'openQuizPage' : it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
       const title = el('div', 'title', it.title);
       if (tags[it.id] && !it.done) title.prepend(el('span', `chg ${tags[it.id][0]}`, tags[it.id][1]));
       body.append(title);
@@ -336,6 +365,7 @@
       if (it.metaTitle) meta.title = it.metaTitle;
       body.append(meta);
       if (it.url) body.addEventListener('click', () => options.open(it.url));
+      if (it.kind === 'task') body.addEventListener('click', () => openTaskForm(q('.task-box'), state, it));
       row.append(body);
 
       const side = el('div', 'side');
@@ -378,14 +408,14 @@
       const now = Date.now();
       const all = items(state);
       tags = recentTags(state.changes, now);
+      if (filter === 'task' && !hasTasks(state)) filter = 'all';
       const shown = all.filter((it) => filter === 'all' || it.kind === filter);
       const isOpen = (it) => !it.done && it.at > now;
       const upcoming = shown.filter(isOpen).sort((x, y) => x.at - y.at);
 
       const open = all.filter(isOpen);
-      const hwCount = open.filter((it) => it.kind === 'hw').length;
-      const examCount = open.filter((it) => it.kind === 'exam').length;
-      q('.summary').textContent = open.length ? t('summary', hwCount, examCount) : t('nothingDue');
+      q('.summary').textContent = open.length ? countText('summary', open) : t('nothingDue');
+      q('[data-filter="task"]').hidden = !hasTasks(state);
 
       app.querySelectorAll('.filters button').forEach((b) => {
         const active = b.dataset.filter === filter;
@@ -397,7 +427,7 @@
       if (!all.length) up.replaceChildren(emptyBox(t('emptyTitle'), t('emptyText')));
       else if (!upcoming.length) up.replaceChildren(emptyBox(t('nothingDue'), t('allCaughtUp')));
       else renderGroups(up, upcoming, true);
-      renderUndated(q('.undated'), filter === 'hw' ? [] : undatedQuizzes(state), options.open);
+      renderUndated(q('.undated'), filter === 'hw' || filter === 'task' ? [] : undatedQuizzes(state), options.open);
 
       // Done and past items are not listed here; the full page has them.
 
@@ -478,6 +508,7 @@
     }
 
     q('.sync').addEventListener('click', sync);
+    q('.add-task').addEventListener('click', () => openTaskForm(q('.task-box'), state, null));
     const openLink = q('.open-sabis');
     if (openLink) {
       openLink.addEventListener('click', (e) => {
@@ -496,7 +527,7 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !app.isConnected) return;
       if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.schedule
-        || changes.quizzes || changes.quizDates || changes.changes) load();
+        || changes.quizzes || changes.quizDates || changes.changes || changes.tasks) load();
     });
 
     chrome.storage.local.get('uiFilter').then(({ uiFilter }) => {
@@ -511,6 +542,7 @@
     mount, readState, countDueSoon, titleCase,
     // Shared helpers for the page inside SABİS (page-view.js).
     util: { t, LOCALE, SABIS, EXAM_CALENDAR, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency,
-      dayGroup, weeksAhead, startOfDay, timeAgo, el, pad, classDay, clockTime, undatedQuizzes, renderUndated, recentTags },
+      dayGroup, weeksAhead, startOfDay, timeAgo, el, pad, classDay, clockTime, undatedQuizzes, renderUndated, recentTags,
+      countText, hasTasks, openTaskForm },
   };
 })();

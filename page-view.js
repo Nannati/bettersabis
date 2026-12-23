@@ -1,12 +1,12 @@
 // BetterSABIS — the "Ödevler ve Sınavlar" page inside SABİS. It uses the whole content
-// area: summary tiles, a table of every assignment and exam, a month calendar and a list
+// area: summary tiles, a table of every assignment, exam and own task, a month calendar and a list
 // of recent changes. The data and helpers are shared with the popup (list-view.js).
 // Call BetterSabisPage.mount(shadowRoot, { sync, open }) to show it.
 
 (() => {
   const {
     t, LOCALE, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency, dayGroup, weeksAhead, startOfDay, timeAgo, el, pad,
-    classDay, clockTime, undatedQuizzes, renderUndated,
+    classDay, clockTime, undatedQuizzes, renderUndated, countText, hasTasks, openTaskForm,
   } = BetterSabisList.util;
 
   const ICON = {
@@ -17,7 +17,6 @@
     next: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     place: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c2.5 0 4.5 2 4.5 4.4 0 3.2-4.5 8.6-4.5 8.6S3.5 9.1 3.5 5.9C3.5 3.5 5.5 1.5 8 1.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="1.5" fill="currentColor"/></svg>',
     clock: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    plus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
   };
 
   const TEMPLATE = `
@@ -40,8 +39,10 @@
           <div class="toolbar">
             <div class="seg filters" role="tablist"></div>
             <span class="daychip" hidden></span>
+            <button class="btn add-task">${ICONS.plus}<span data-i18n="taskNew"></span></button>
             <label class="search">${ICON.search}<input type="search" data-i18n-placeholder="searchPlaceholder"></label>
           </div>
+          <div class="task-box" hidden></div>
           <div class="thead">
             <span></span><span data-i18n="colItem"></span><span data-i18n="colPlace"></span>
             <span data-i18n="colDate"></span><span data-i18n="colLeft"></span>
@@ -62,6 +63,7 @@
             <div class="legend">
               <span><i class="h"></i><span data-i18n="filterHomework"></span></span>
               <span><i class="e"></i><span data-i18n="filterExams"></span></span>
+              <span class="legend-tasks" hidden><i class="t"></i><span data-i18n="filterTasks"></span></span>
               <span><i class="x"></i><span data-i18n="legendDone"></span></span>
             </div>
           </section>
@@ -89,7 +91,7 @@
   const icsDate = (ts) => new Date(ts).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const icsText = (s) => String(s || '').replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
 
-  // list: homework and exams (items). classes: the term's classes from Ders Programı,
+  // list: homework, exams and own tasks (items). classes: the term's classes from Ders Programı,
   // added without a reminder (a reminder a day before every class would be too much).
   function buildIcs(list, classes = []) {
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BetterSABIS//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
@@ -97,9 +99,10 @@
     const stamp = icsDate(Date.now());
     for (const it of list) {
       // Homework: a 30-minute block that ends at the deadline. Exams: start to end.
+      // Own tasks: 30 minutes from the time set.
       const start = it.kind === 'hw' ? it.at - 30 * 60e3 : it.start || it.at;
       const end = it.kind === 'hw' ? it.at : Math.max(it.end || 0, start + 30 * 60e3);
-      const summary = it.kind === 'hw' ? t('icsHomework', it.title) : `${it.tag ? it.tag + ': ' : ''}${it.title}`;
+      const summary = it.kind === 'hw' ? t('icsHomework', it.title) : `${it.tag && it.kind === 'exam' ? it.tag + ': ' : ''}${it.title}`;
       lines.push('BEGIN:VEVENT', `UID:${icsText(it.id)}@bettersabis`, `DTSTAMP:${stamp}`,
         `DTSTART:${icsDate(start)}`, `DTEND:${icsDate(end)}`, `SUMMARY:${icsText(summary)}`,
         `DESCRIPTION:${icsText([it.code, it.course].filter(Boolean).join(' · '))}`);
@@ -189,11 +192,11 @@
       row.dataset.kind = it.kind;
       row.dataset.done = it.done ? '1' : '';
 
-      if (it.kind === 'hw') {
+      if (it.kind !== 'exam') {
         const check = el('button', 'check');
         check.innerHTML = ICONS.check;
-        // Once the deadline has passed, the tick can't be changed any more.
-        const locked = left <= 0;
+        // Once a homework deadline has passed, the tick can't be changed any more.
+        const locked = it.kind === 'hw' && left <= 0;
         check.disabled = locked;
         check.title = locked ? t(it.done ? 'doneLabel' : 'deadlinePassed')
           : it.done ? t('markNotDone') : t('markDone');
@@ -207,21 +210,23 @@
       }
 
       const main = el('div', 'main');
-      main.title = t(it.quiz ? 'openQuizPage' : it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
+      main.title = t(it.kind === 'task' ? 'taskEdit' : it.quiz ? 'openQuizPage' : it.kind === 'exam' ? 'openExamCalendar' : 'openInSabis');
       const title = el('div', 'title');
-      if (it.tag) title.append(el('span', 'tag exam', it.tag));
+      if (it.tag) title.append(el('span', `tag ${it.kind}`, it.tag));
       title.append(document.createTextNode(it.title));
       if (tags[it.id] && !it.done) title.append(el('span', `tag ${tags[it.id][0]}`, tags[it.id][1]));
       main.append(title, el('div', 'course', [it.code, it.course].filter(Boolean).join(' · ')));
       if (it.url) main.addEventListener('click', () => options.open(it.url));
+      if (it.kind === 'task') main.addEventListener('click', () => editTask(it));
       row.append(main);
 
-      const where = el('div', 'where', it.kind === 'exam' ? it.where || '—' : t('hwPlace'));
+      const where = el('div', 'where', it.kind === 'hw' ? t('hwPlace') : it.where || '—');
       if (it.seat) where.append(el('small', null, t('seat', it.seat)));
       row.append(where);
 
       const when = el('div', 'when', fmtDate(it.at));
       if (it.quiz && it.end) when.append(el('small', null, t('quizWindow', fmtTime(it.start), fmtTime(it.end))));
+      else if (it.kind === 'task') when.append(el('small', null, fmtTime(it.at)));
       else if (it.withTime) when.append(el('small', null, t(it.kind === 'hw' ? 'dueAt' : 'startsAt', fmtTime(it.at))));
       row.append(when);
 
@@ -276,7 +281,7 @@
             sub([ex[0].where, ex[0].seat && t('seat', ex[0].seat)].filter(Boolean).join(' · ') || '—')]
             : sub(t('tileNone'))),
         tile('amber', t('tileThisWeek'), el('span', 'value', String(week.length)),
-          el('span', 'sub', t('tileThisWeekSub', week.filter((i) => i.kind === 'hw').length, week.filter((i) => i.kind === 'exam').length))),
+          el('span', 'sub', countText('tileThisWeekSub', week))),
         (() => {
           const value = el('span', 'value', `${doneHw}/${allHw.length}`);
           value.append(el('small', null, t('tileProgressSub')));
@@ -290,9 +295,10 @@
     }
 
     function renderFilters(open) {
-      const counts = { all: open.length, hw: open.filter((i) => i.kind === 'hw').length, exam: open.filter((i) => i.kind === 'exam').length };
+      const counts = { all: open.length, hw: open.filter((i) => i.kind === 'hw').length, exam: open.filter((i) => i.kind === 'exam').length, task: open.filter((i) => i.kind === 'task').length };
       const seg = q('.filters');
-      seg.replaceChildren(...[['all', 'filterAll'], ['hw', 'filterHomework'], ['exam', 'filterExams']].map(([k, label]) => {
+      seg.replaceChildren(...[['all', 'filterAll'], ['hw', 'filterHomework'], ['exam', 'filterExams'],
+        ...(hasTasks(state) ? [['task', 'filterTasks']] : [])].map(([k, label]) => {
         const b = el('button', filter === k ? 'active' : '', t(label));
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', String(filter === k));
@@ -325,7 +331,7 @@
 
       // Quizzes without a date can't be in the table or calendar; list them below it.
       const ql = (query || '').toLocaleLowerCase('tr-TR');
-      const undated = filter === 'hw' || selDay != null ? []
+      const undated = filter === 'hw' || filter === 'task' || selDay != null ? []
         : undatedQuizzes(state).filter((x) => `${x.code} ${x.title}`.toLocaleLowerCase('tr-TR').includes(ql));
       renderUndated(q('.undated'), undated, options.open);
 
@@ -381,7 +387,7 @@
         const b = el('button', cls);
         b.append(el('span', 'num', String(d.getDate())));
         const dots = el('span', 'dots');
-        for (const it of onDay.slice(0, 4)) dots.append(el('i', it.done || it.at < now ? 'x' : it.kind === 'hw' ? 'h' : 'e'));
+        for (const it of onDay.slice(0, 4)) dots.append(el('i', it.done || it.at < now ? 'x' : { hw: 'h', exam: 'e', task: 't' }[it.kind]));
         b.append(dots);
         if (onDay.length) b.title = onDay.map((it) => it.title).join('\n');
         b.addEventListener('click', () => {
@@ -434,7 +440,7 @@
       }
       for (const c of state.changes.slice(0, 6)) {
         const ev = el('div', 'ev');
-        const kind = c.kind === 'new-hw' ? ['new', ICON.plus, 'changeNewHw']
+        const kind = c.kind === 'new-hw' ? ['new', ICONS.plus, 'changeNewHw']
           : c.kind === 'new-exam' ? ['exam', ICONS.exam, 'changeNewExam']
             : c.kind === 'new-quiz' ? ['exam', ICONS.exam, 'changeNewQuiz']
             : c.kind === 'exam-time' ? ['chg', ICON.clock, 'changeExamTime']
@@ -465,6 +471,8 @@
       const all = items(state);
       const now = Date.now();
       const open = all.filter((it) => !it.done && it.at > now);
+      if (filter === 'task' && !hasTasks(state)) filter = 'all';
+      q('.legend-tasks').hidden = !hasTasks(state);
       q('.synced').textContent = state.lastSync ? t('lastSync', timeAgo(state.lastSync)) : t('neverSynced');
       q('.synced').classList.toggle('fresh', !!state.lastSync && now - state.lastSync < 6 * 3600e3);
 
@@ -509,6 +517,11 @@
       await chrome.storage.local.set({ done });
     }
 
+    function editTask(it) {
+      openTaskForm(q('.task-box'), state, it);
+      q('.task-box').scrollIntoView({ block: 'nearest' });
+    }
+
     function setStatus(text, kind) {
       const s = q('.status');
       s.hidden = !text;
@@ -534,6 +547,10 @@
     }
 
     q('.sync').addEventListener('click', sync);
+    // A new task starts on the day picked in the calendar, if that isn't over.
+    q('.add-task').addEventListener('click', () => {
+      openTaskForm(q('.task-box'), state, null, selDay != null && selDay >= startOfDay(Date.now()) ? selDay : null);
+    });
     q('.ics').addEventListener('click', () => {
       const now = Date.now();
       const upcoming = items(state).filter((it) => !it.done && it.at > now);
@@ -550,7 +567,7 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !app.isConnected) return;
       if (changes.assignments || changes.exams || changes.done || changes.lastSync || changes.changes || changes.schedule
-        || changes.quizzes || changes.quizDates) load();
+        || changes.quizzes || changes.quizDates || changes.tasks) load();
     });
     chrome.storage.local.get('uiFilter').then(({ uiFilter }) => {
       if (uiFilter) filter = uiFilter;

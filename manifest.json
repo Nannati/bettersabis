@@ -24,6 +24,7 @@
       "js": [
         "settings.js",
         "quiz.js",
+        "tasks.js",
         "list-view.js",
         "page-view.js",
         "grades.js",

@@ -8,6 +8,20 @@ body { margin: 0; width: 360px; }
 .app.popup .heading { min-width: 0; }
 .app.popup .summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+.app .add-task {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.app .add-task:hover { background: var(--hover); }
+.app.show-settings .add-task { display: none; }
+
 /* Settings: the gear next to "Güncelle" and the panel it opens (popup.js). */
 .app footer a[hidden] { display: none; }
 .app .settings-open {

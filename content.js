@@ -554,7 +554,7 @@
       else if (pageShown) location.reload(); // back to the SABİS page that was there
     });
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && (changes.assignments || changes.exams || changes.done || changes.quizzes || changes.quizDates)) updateMenuBadge();
+      if (area === 'local' && (changes.assignments || changes.exams || changes.done || changes.quizzes || changes.quizDates || changes.tasks)) updateMenuBadge();
     });
   }
 

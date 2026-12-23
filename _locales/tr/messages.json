@@ -113,12 +113,14 @@
 
   "filterAll": { "message": "Tümü" },
   "filterHomework": { "message": "Ödevler" },
+  "filterTasks": { "message": "Görevler" },
   "filterExams": { "message": "Sınavlar" },
 
   "summary": {
     "message": "$HW$ ödev · $EXAMS$ sınav",
     "placeholders": { "hw": { "content": "$1" }, "exams": { "content": "$2" } }
   },
+  "summaryTasks": { "message": " · $N$ görev", "description": "Added after 'summary' or 'tileThisWeekSub' when there are own tasks.", "placeholders": { "n": { "content": "$1" } } },
   "nothingDue": { "message": "Yaklaşan bir şey yok" },
   "emptyTitle": { "message": "Henüz ödev veya sınav yok" },
   "emptyText": { "message": "SABİS'e giriş yapıp Güncelle'ye basın ya da bir dersin Ödevler sekmesini veya Sınav Takvimi'ni açın." },
@@ -229,6 +231,21 @@
   "openPage": {"message": "Tüm sayfa"},
   "openPageTitle": {"message": "Ödevler ve Sınavlar sayfasını SABİS içinde aç"},
 
+  "taskTag": {"message": "Görev", "description": "An item the student added to the list."},
+  "taskNew": {"message": "Görev ekle"},
+  "taskEdit": {"message": "Görevi düzenle veya sil"},
+  "taskTitle": {"message": "Görev"},
+  "taskPlaceholder": {"message": "Ör. Final için çalış, proje toplantısı"},
+  "taskDate": {"message": "Tarih"},
+  "taskTime": {"message": "Saat"},
+  "taskAdd": {"message": "Ekle"},
+  "taskSave": {"message": "Kaydet"},
+  "taskCancel": {"message": "Vazgeç"},
+  "taskDelete": {"message": "Sil"},
+  "taskErrorTitle": {"message": "Görevin adını yazın."},
+  "taskErrorDate": {"message": "Geçerli bir tarih ve saat seçin."},
+  "taskErrorPast": {"message": "Bu tarih ve saat geçmiş. Daha sonrasını seçin."},
+  "notifyTaskHourTitle": {"message": "1 saatten az kaldı: $TITLE$", "placeholders": {"title": {"content": "$1"}}},
   "gradeScoreLabel": {"message": "Ağırlıklı puan", "description": "Under each course's grade table on Seçilen Dersler."},
   "gradeScoreNone": {"message": "Henüz not girilmedi"},
   "gradeScoreTitle": {"message": "Girilen notların ağırlıklı toplamı ($W$ puanlık kısım). Kalan $L$ puanlık kısım henüz girilmedi.", "placeholders": {"w": {"content": "$1"}, "l": {"content": "$2"}}},
