@@ -5,7 +5,7 @@
 
 (() => {
   const {
-    t, LOCALE, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency, dayGroup, startOfDay, timeAgo, el, pad,
+    t, LOCALE, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency, dayGroup, weeksAhead, startOfDay, timeAgo, el, pad,
     classDay, clockTime, undatedQuizzes, renderUndated,
   } = BetterSabisList.util;
 
@@ -236,7 +236,7 @@
       const byTime = (a, b) => a.at - b.at;
       const hw = open.filter((i) => i.kind === 'hw').sort(byTime);
       const ex = open.filter((i) => i.kind === 'exam').sort(byTime);
-      const week = open.filter((i) => i.at - now < 7 * DAY);
+      const week = open.filter((i) => weeksAhead(i.at, now) === 0);
       // Term progress: homework that is done or still open. Homework whose deadline passed
       // without being marked done can't be completed any more, so it is left out.
       const allHw = all.filter((i) => i.kind === 'hw' && (i.done || i.at > now));

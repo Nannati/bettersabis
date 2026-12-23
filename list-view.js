@@ -95,11 +95,19 @@
 
   const startOfDay = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
-  function dayGroup(ts) {
-    const diff = Math.round((startOfDay(ts) - startOfDay(Date.now())) / DAY);
+  // Calendar weeks (Monday to Sunday) from now to ts: 0 this week, 1 next week.
+  function weeksAhead(ts, now = Date.now()) {
+    const monday = (x) => { const d = new Date(startOfDay(x)); return d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); };
+    return Math.round((monday(ts) - monday(now)) / (7 * DAY));
+  }
+
+  function dayGroup(ts, now = Date.now()) {
+    const diff = Math.round((startOfDay(ts) - startOfDay(now)) / DAY);
     if (diff <= 0) return 'groupToday';
     if (diff === 1) return 'groupTomorrow';
-    if (diff < 7) return 'groupThisWeek';
+    const weeks = weeksAhead(ts, now);
+    if (weeks === 0) return 'groupThisWeek';
+    if (weeks === 1) return 'groupNextWeek';
     return 'groupLater';
   }
 
@@ -503,6 +511,6 @@
     mount, readState, countDueSoon, titleCase,
     // Shared helpers for the page inside SABİS (page-view.js).
     util: { t, LOCALE, SABIS, EXAM_CALENDAR, DAY, ICONS, alive, UPDATED_TEXT, items, countdown, urgency,
-      dayGroup, startOfDay, timeAgo, el, pad, classDay, clockTime, undatedQuizzes, renderUndated, recentTags },
+      dayGroup, weeksAhead, startOfDay, timeAgo, el, pad, classDay, clockTime, undatedQuizzes, renderUndated, recentTags },
   };
 })();

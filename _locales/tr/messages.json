@@ -127,6 +127,7 @@
   "groupToday": { "message": "Bugün" },
   "groupTomorrow": { "message": "Yarın" },
   "groupThisWeek": { "message": "Bu hafta" },
+  "groupNextWeek": { "message": "Gelecek hafta" },
   "groupLater": { "message": "Daha sonra" },
 
   "countdownDays": {
