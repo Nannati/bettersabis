@@ -23,7 +23,7 @@ test('parseNumber reads SABİS numbers with a decimal comma', () => {
 
 test('Seçilen Dersler: grade tables and letters of every course card', () => {
   const cards = parseGradeCards(parseDocument(read('./fixtures/grades.html')))
-    .map(({ card, ...rest }) => rest);
+    .map(({ card, rows, ...rest }) => ({ ...rest, rows: rows.map(({ cell, ...row }) => row) }));
   assert.equal(cards.length, 4);
 
   assert.deepEqual(cards[0], {
@@ -65,6 +65,18 @@ test('scoreSoFar: a make-up exam replaces the Final only once it has a score', (
     { weight: 50, type: 'Bütünleme', score: null },
   ];
   assert.deepEqual(scoreSoFar(waiting), { points: 35, weight: 100, total: 100 });
+});
+
+test('openExam: the Final, or the make-up once the Final has a score', () => {
+  const { openExam } = window.BetterSabisGrades;
+  const mid = { weight: 50, type: 'Ara Sınav', score: 40 };
+  const final = (score) => ({ weight: 50, type: 'Final', score });
+  const makeup = (score) => ({ weight: 50, type: 'Bütünleme', score });
+  assert.equal(openExam([mid, final(null), makeup(null)]).type, 'Final');
+  assert.equal(openExam([mid, final(30), makeup(null)]).type, 'Bütünleme');
+  assert.equal(openExam([mid, final(30), makeup(60)]), null);
+  assert.equal(openExam([mid, final(30)]), null);
+  assert.equal(openExam([mid]), null);
 });
 
 test('roundAverage keeps three decimals and shows two, rounding half up', () => {

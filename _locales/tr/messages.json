@@ -236,6 +236,8 @@
   "gradeLetterLabel": {"message": "Harf notu"},
   "gradeLetterNone": {"message": "Henüz açıklanmadı"},
   "gradeNotCounted": {"message": "Bu harf notu ortalamaya katılmaz"},
+  "gradeTryTitle": {"message": "Not deneyin: puan hemen hesaplanır, hiçbir şey kaydedilmez"},
+  "gradeMinimum": {"message": "$EXAM$ $M$ altında: ders geçilemez", "placeholders": {"exam": {"content": "$1"}, "m": {"content": "$2"}}},
   "gradeAkts": {"message": "AKTS"},
   "gradeAktsTitle": {"message": "Bu dersin AKTS değeri SABİS'ten okunamadı: buraya yazabilirsiniz"},
   "gradeAktsReadTitle": {"message": "Dersin AKTS kredisi, ders sayfasından okundu"},

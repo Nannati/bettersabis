@@ -2,6 +2,8 @@
 // Under each course's grade table it shows the weighted score so far and the letter grade.
 // Once SABİS publishes letters, a bar above the courses shows the term average (AKTS-weighted,
 // as in the regulation). To try other letters, use the Transkript page (transcript-view.js).
+// "What if": while a course still has scores to come, its scores can be typed over to see the
+// total change. None of it is saved.
 // The course's AKTS is read once from its course page; only when SABİS doesn't give it can it
 // be typed in. Only the AKTS is saved, in this browser (chrome.storage.local); scores and
 // letters are read from the page each time and never stored.
@@ -25,12 +27,52 @@
   let typed = {}; // course key -> AKTS typed in, for courses SABİS gives none for
   const views = new Map();
 
+  // Scores typed over the page's: row -> score, while it differs from SABİS's.
+  const what = new Map();
+  const scoreOf = (r) => (what.has(r) ? what.get(r) : r.score);
+
   const save = (data) => {
     if (alive()) chrome.storage.local.set(data).catch(() => {});
   };
 
   // The AKTS a course counts with: SABİS's, or else the one typed in.
   const aktsOf = (c) => akts[c.key] || typed[c.key] || 0;
+
+  const scoreText = (score) => (score == null ? '' : String(score).replace('.', ','));
+
+  // A score from 0 to 100, or null.
+  function readScore(text) {
+    const n = G.parseNumber(text);
+    return n != null && n <= 100 ? n : null;
+  }
+
+  // Puts a box with the score in its table cell. An emptied box counts as SABİS's own score.
+  function scoreInput(c, r) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.className = 'bettersabis-score form-control form-control-sm text-right ml-auto';
+    // Compact, so the row keeps its height.
+    input.style.cssText = 'width: 3.75rem; height: auto; padding: 0 .4rem; font-size: inherit; line-height: inherit; background-image: none';
+    input.placeholder = '–';
+    input.value = scoreText(r.score);
+    input.title = t('gradeTryTitle');
+    input.setAttribute('aria-label', `${c.code} · ${r.type} · ${t('gradeTryTitle')}`);
+    input.addEventListener('input', () => {
+      const n = readScore(input.value);
+      if (n == null || n === r.score) what.delete(r);
+      else what.set(r, n);
+      input.classList.toggle('is-invalid', n == null && input.value.trim() !== '');
+      render();
+    });
+    input.addEventListener('blur', () => {
+      input.classList.remove('is-invalid');
+      input.value = scoreText(scoreOf(r));
+    });
+    r.cell.textContent = '';
+    r.cell.append(input);
+    return { r, input };
+  }
 
   function buildCard(c) {
     const box = document.createElement('div');
@@ -40,6 +82,10 @@
       <div class="d-flex justify-content-between align-items-center mb-3">
         <span class="bsg-score-label text-muted font-weight-bold"></span>
         <span class="bsg-score font-weight-bolder"></span>
+      </div>
+      <div class="bsg-minimum text-danger font-weight-bold mb-3" style="display: none"></div>
+      <div class="bsg-reset-row justify-content-end mb-3" style="display: none">
+        <button type="button" class="bsg-reset btn btn-primary btn-sm font-weight-bold"></button>
       </div>
       <div class="d-flex justify-content-between align-items-center" style="min-height: calc(2.35rem + 2px)">
         <span class="bsg-letter-label text-muted font-weight-bold"></span>
@@ -77,15 +123,54 @@
       letter.classList.add('text-muted', 'font-weight-bold');
     }
 
+    // The scores can be typed over until the letter is out, and after a failing letter while
+    // the make-up exam is still to come.
+    const failed = G.COEFFICIENTS[c.letter] < G.COEFFICIENTS.DD;
+    const openExam = G.openExam(c.rows);
+    const inputs = !c.letter || (failed && openExam) ? c.rows.map((r) => scoreInput(c, r)) : [];
+    const exam = inputs.length ? openExam : null;
+    const reset = $('.bsg-reset');
+    reset.textContent = `↺ ${t('transcriptReset')}`;
+    reset.addEventListener('click', () => {
+      for (const r of c.rows) what.delete(r);
+      for (const { r, input } of inputs) input.value = scoreText(r.score);
+      render();
+    });
+
     // The cards in a row are already equally tall; a column layout lets the box sit at the bottom.
     const body = c.card.querySelector('.card-body');
     body.classList.add('d-flex', 'flex-column');
     body.append(box);
-    return { score: $('.bsg-score'), aktsValue: $('.bsg-akts-value'), aktsInput };
+    return {
+      score: $('.bsg-score'), aktsValue: $('.bsg-akts-value'), aktsInput,
+      inputs, exam, minimum: $('.bsg-minimum'), resetRow: $('.bsg-reset-row'),
+    };
+  }
+
+  // display, not [hidden]: SABİS's own display classes win over it.
+  const show = (el, on, display = 'flex') => { el.style.display = on ? display : 'none'; };
+
+  function renderWhatIf(c, v) {
+    let editing = false;
+    for (const { r, input } of v.inputs) {
+      const changed = what.has(r);
+      editing = editing || changed;
+      input.classList.toggle('border-warning', changed);
+      input.classList.toggle('font-weight-bolder', changed);
+    }
+    v.score.classList.toggle('text-warning', editing);
+    show(v.resetRow, editing);
+
+    if (!v.exam) return;
+    const tried = scoreOf(v.exam);
+    const failed = tried != null && tried < G.EXAM_MINIMUM;
+    show(v.minimum, failed, 'block');
+    if (failed) v.minimum.textContent = t('gradeMinimum', v.exam.type, G.EXAM_MINIMUM);
   }
 
   function renderCard(c, v) {
-    const s = G.scoreSoFar(c.rows);
+    const s = G.scoreSoFar(c.rows.map((r) => ({ ...r, score: scoreOf(r) })));
+    renderWhatIf(c, v);
     if (s.weight === 0) {
       v.score.textContent = t('gradeScoreNone');
       v.score.title = '';

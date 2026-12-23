@@ -8,6 +8,9 @@
 //   count as FF; MU, YT, YZ and E are not part of the average.
 // - Madde 17: average = sum(AKTS × coefficient) / sum(AKTS), worked out to three decimals
 //   and shown with two, rounding the third decimal half up.
+// From the Ölçme ve Değerlendirme Yönergesi (Senate, 12.09.2025):
+// - Madde 11 (10): with a Final below 40 the letter is FD at best, whatever the total is.
+// - Madde 13 (2): a make-up exam's score is used in place of the Final's.
 
 (() => {
   const COEFFICIENTS = {
@@ -15,6 +18,9 @@
   };
   // The letters a student can expect at the end of a course, best first.
   const LETTERS = ['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF'];
+
+  // Below this score on the Final (or its make-up) the course is failed.
+  const EXAM_MINIMUM = 40;
 
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const lower = (s) => norm(s).toLocaleLowerCase('tr-TR');
@@ -30,7 +36,7 @@
 
   // The course cards on Seçilen Dersler. Each card opens the course with
   // dersDetay(groupId, rootId); groupId is 0 for a course without a group.
-  // Returns [{ key, grupId, code, name, rows: [{ weight, type, score }], letter, card }].
+  // Returns [{ key, grupId, code, name, rows: [{ weight, type, score, cell }], letter, card }].
   function parseGradeCards(doc) {
     const out = [];
     for (const card of doc.querySelectorAll('.card')) {
@@ -61,7 +67,7 @@
         }
         const weight = parseNumber(tds[iWeight].textContent);
         if (weight == null) continue;
-        rows.push({ weight, type, score: parseNumber(tds[iScore].textContent) });
+        rows.push({ weight, type, score: parseNumber(tds[iScore].textContent), cell: tds[iScore] });
       }
 
       const [, grupId, rootId] = m;
@@ -78,13 +84,14 @@
     return out;
   }
 
+  const isMakeup = (r) => lower(r.type).includes('bütünleme');
+  const isFinal = (r) => lower(r.type) === 'final';
+
   // The weighted score so far. A make-up exam (Bütünleme) takes the place of the Final once
   // it has a score; until then the make-up row is left out.
   // Returns { points, weight, total }: points earned out of the `weight` already graded,
   // with `total` the weight of all counted work (normally 100).
   function scoreSoFar(rows) {
-    const isMakeup = (r) => lower(r.type).includes('bütünleme');
-    const isFinal = (r) => lower(r.type) === 'final';
     const makeupDone = rows.some((r) => isMakeup(r) && r.score != null);
     const counted = rows.filter((r) => (makeupDone ? !isFinal(r) : !isMakeup(r)));
 
@@ -99,6 +106,15 @@
     }
     const round = (x) => Math.round(x * 100) / 100;
     return { points: round(points), weight: round(weight), total: round(total) };
+  }
+
+  // The end-of-term exam still to come: the Final, or the make-up once the Final has a score.
+  // null when there is none left (or no such row).
+  function openExam(rows) {
+    const makeup = rows.find((r) => isMakeup(r) && r.score == null);
+    const final = rows.find(isFinal);
+    if (final && final.score == null) return final;
+    return (final && !rows.some((r) => isMakeup(r) && r.score != null) && makeup) || null;
   }
 
   // Three decimals, then two shown: 2.9249 -> 2.92, 2.925 -> 2.93 (Madde 17).
@@ -210,6 +226,6 @@
 
   window.BetterSabisGrades = {
     COEFFICIENTS, LETTERS, parseNumber, countsInAverage, parseGradeCards, scoreSoFar, roundAverage, termAverage, parseAkts,
-    parseTranscript, transcriptTotals,
+    parseTranscript, transcriptTotals, EXAM_MINIMUM, openExam,
   };
 })();
