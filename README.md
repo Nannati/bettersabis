@@ -78,6 +78,10 @@ speakers. The code and documentation are in English.
 - **"What if" on the scores:** until the letter is out, type a score over the page's (say, the
   Final) and the total changes at once. A Final below 40 gives a warning, since the course is
   then failed whatever the total is.
+- **Estimated letter (*Tahmini harf notu*):** once all scores are in, or typed in, the letter from the
+  directive's standard table (AA 90, BA 85, BB 80, CB 75, CC 65, DC 58, DD 50, FD 40). The real one
+  can differ, since most courses are graded relative to the class (*çan*). It isn't counted in the
+  term average.
 - **Letter grade and term average:** each course shows its letter once SABİS publishes it, and a
   bar above the courses shows the term average, weighted by AKTS the way Sakarya's regulation
   does it (AA 4 … FF 0). Past terms work too, with SABİS's year and term picker.

@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- *Tahmini harf notu* on *Seçilen Dersler*: once all of a course's scores are in, or typed in, the
+  letter that the directive's standard table gives for the total, until SABİS publishes the real one.
+  It is FD at best with a Final below 40. The real letter can differ, since most courses are graded
+  relative to the class.
+
 ## [1.9.0] - 2026-12-23
 
 ### Added
