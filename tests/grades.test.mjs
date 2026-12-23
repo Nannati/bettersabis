@@ -158,3 +158,19 @@ test('transcriptTotals with other letters: what if', () => {
     overall: { akts: 39, weighted: 89.5, average: 2.29 }, // 89,5 / 39 = 2,2948…
   });
 });
+
+test('announcedLetters: letters on Seçilen Dersler the transcript does not have yet', () => {
+  const terms = transcript();
+  const { found, unmatched } = window.BetterSabisGrades.announcedLetters(terms, [
+    { name: 'Örnek  Ders A', letter: 'AA' },         // already there
+    { name: 'ÖRNEK DERS B', letter: 'CC' },          // retaken: another letter now
+    { name: 'SEÇMELİ DERS', letter: 'BB' },          // not taken yet in the transcript
+    { name: 'ÖRNEK DERS C', letter: '' },            // no letter yet
+    { name: 'ÖRNEK DERS D', letter: 'YT' },          // not part of the average
+    { name: 'ÖRNEK GİRİŞ DERSİ', letter: 'AA' },     // "*": not part of the average
+    { name: 'BAŞKA SEÇMELİ', letter: 'BA' },         // not in the transcript by this name
+  ]);
+  assert.deepEqual(found.map((f) => [f.course.name, f.course.letter, f.letter]),
+    [['ÖRNEK DERS B', 'BA', 'CC'], ['SEÇMELİ DERS', 'ALMADI', 'BB']]);
+  assert.deepEqual(unmatched, [{ name: 'BAŞKA SEÇMELİ', letter: 'BA' }]);
+});

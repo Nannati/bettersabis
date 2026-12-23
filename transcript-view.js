@@ -3,6 +3,8 @@
 // every term's Dönem Sonu and Genel rows are worked out again, as SABİS does. Changed values
 // are highlighted, with SABİS's own value in their tooltip. Nothing is saved: the page shows
 // your real grades again after a refresh, or with the reset button.
+// Letters already announced on Seçilen Dersler but not in the transcript yet can be put in with
+// one button; for that the page is read once, and nothing from it is kept.
 
 (() => {
   if (typeof chrome === 'undefined' || !chrome.i18n || !(chrome.storage && chrome.storage.local)) return;
@@ -71,6 +73,8 @@
       <div class="card-body py-4 d-flex align-items-center flex-wrap">
         <span class="bsw-label font-weight-bolder font-size-h6 mr-4"></span>
         <span class="bsw-help text-muted font-weight-bold mr-4"></span>
+        <button type="button" class="bsw-announced btn btn-light-primary btn-sm font-weight-bold mr-4" style="display: none"></button>
+        <span class="bsw-unmatched text-muted font-weight-bold mr-4" style="display: none"></span>
         <span class="bsw-changed ml-auto align-items-center" style="display: none">
           <span class="bsw-result font-weight-bolder font-size-h5 mr-4"></span>
           <button type="button" class="bsw-reset btn btn-primary btn-sm font-weight-bold"></button>
@@ -88,6 +92,36 @@
       for (const { c, select } of selects) select.value = c.letter;
       render();
     });
+    // Letters announced on Seçilen Dersler that are not in the transcript yet.
+    let announced = [];
+    const announcedButton = $('.bsw-announced');
+    announcedButton.addEventListener('click', () => {
+      for (const { course, letter } of announced) {
+        const { select } = selects.find((x) => x.c === course);
+        if (![...select.options].some((o) => o.value === letter)) select.add(new Option(letter, letter)); // GR, DZ
+        select.value = letter;
+        what.set(course, letter);
+      }
+      render();
+    });
+
+    async function readAnnounced() {
+      const res = await fetch('/Ders', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const cards = G.parseGradeCards(new DOMParser().parseFromString(await res.text(), 'text/html'));
+      const { found, unmatched } = G.announcedLetters(terms, cards);
+      announced = found.filter(({ course }) => selects.some((x) => x.c === course));
+      announcedButton.textContent = t('transcriptAnnounced', announced.length);
+      announcedButton.title = announced.map(({ course, letter }) => `${course.name}: ${letter}`).join('\n');
+      if (unmatched.length) {
+        const note = $('.bsw-unmatched');
+        note.textContent = t('transcriptUnmatched', unmatched.length);
+        note.title = `${t('transcriptUnmatchedTitle')}\n${unmatched.map((c) => `${c.name}: ${c.letter}`).join('\n')}`;
+        note.style.display = '';
+      }
+      render();
+    }
+
     const firstRow = terms[0].courses[0]?.cell.closest('.row');
     if (firstRow) firstRow.before(bar);
 
@@ -107,6 +141,9 @@
         select.classList.toggle('border-warning', changed);
         select.classList.toggle('font-weight-bolder', changed);
       }
+
+      const waiting = announced.some(({ course, letter }) => letterOf(course) !== letter);
+      announcedButton.style.display = waiting ? '' : 'none';
 
       const after = G.transcriptTotals(terms, letterOf);
       terms.forEach((term, i) => {
@@ -133,5 +170,6 @@
     }
 
     render();
+    readAnnounced().catch(() => {}); // SABİS unreachable: the letters can still be picked by hand
   }
 })();

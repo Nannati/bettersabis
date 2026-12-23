@@ -224,8 +224,26 @@
     });
   }
 
+  // Letters announced on Seçilen Dersler that the transcript doesn't have yet. cards are from
+  // parseGradeCards. Courses are matched by name; one that is not in the transcript under that
+  // name (often an elective), or is there twice, is given back in `unmatched`.
+  // Returns { found: [{ course, letter }], unmatched: [{ name, letter }] }.
+  function announcedLetters(terms, cards) {
+    const key = (name) => norm(name).toLocaleUpperCase('tr-TR');
+    const courses = terms.flatMap((term) => term.courses);
+    const found = [];
+    const unmatched = [];
+    for (const { name, letter } of cards) {
+      if (!countsInAverage(letter)) continue;
+      const matches = courses.filter((c) => key(c.name) === key(name));
+      if (matches.length !== 1) unmatched.push({ name, letter });
+      else if (!matches[0].excluded && matches[0].letter !== letter) found.push({ course: matches[0], letter });
+    }
+    return { found, unmatched };
+  }
+
   window.BetterSabisGrades = {
     COEFFICIENTS, LETTERS, parseNumber, countsInAverage, parseGradeCards, scoreSoFar, roundAverage, termAverage, parseAkts,
-    parseTranscript, transcriptTotals, EXAM_MINIMUM, openExam,
+    parseTranscript, transcriptTotals, EXAM_MINIMUM, openExam, announcedLetters,
   };
 })();
