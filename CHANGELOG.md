@@ -8,6 +8,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Own tasks (*Görev ekle*): add an item such as "Final için çalış" to the list, in the popup or on
+  the *Ödevler ve Sınavlar* page, with a date and time. Tasks have the same countdown, tick, badge and
+  calendar export as homework, and their own tab. The reminder comes 24 hours before, or 1 hour before
+  for a task added on the last day. Click a task to change or delete it.
+- *Mezuniyet* on the *Transkript*: the AKTS completed out of the program's total (240 for four years,
+  120 for ön lisans), the average next to the 2,00 needed, and the courses still to pass. It follows
+  the letters tried on the page.
 - *Tahmini harf notu* on *Seçilen Dersler*: once all of a course's scores are in, or typed in, the
   letter that the directive's standard table gives for the total, until SABİS publishes the real one.
   It is FD at best with a Final below 40. The real letter can differ, since most courses are graded

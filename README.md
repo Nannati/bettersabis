@@ -45,6 +45,14 @@ speakers. The code and documentation are in English.
 - **Badge:** the toolbar icon shows how many assignments are due within 3 days
 - **Reminders:** a desktop notification 24 hours before each deadline
 
+### Own tasks
+
+- **Add your own item (*Görev ekle*):** for example *Final için çalış* or a project meeting, from the
+  popup's **+** or on the *Ödevler ve Sınavlar* page (pick a day in the calendar to start with it)
+- **Like homework:** the same list, countdown, tick, badge and calendar export, and a *Görevler* tab
+- **Reminder:** 24 hours before, or 1 hour before for a task added on the last day
+- Click a task to change or delete it
+
 ### Exams
 
 - **Exam calendar in the same list:** every exam from *Sınav Takvimi*, with its type
@@ -91,6 +99,10 @@ speakers. The code and documentation are in English.
   changed values highlighted and *Genel ortalama: 1,87 → 2,40* above the terms. Letters already
   announced on *Seçilen Dersler* can be put in with one button. Nothing is saved:
   *Gerçek notlara dön*, or a page refresh, brings back the real letters.
+- **Graduation (*Mezuniyet*) on the *Transkript*:** the AKTS completed out of the program's total, your
+  average next to the 2,00 needed, and a list of the courses still to pass, failed ones first. It
+  follows the letters you try. SABİS lists electives without AKTS until they are taken, so the total is
+  the regulation's (Madde 32): 240 for four years, 120 for ön lisans, 300 for five, 360 for six.
 - Your grades are never stored: they are read from the page each time.
 
 ### Inside SABİS
@@ -156,6 +168,7 @@ After the first sync, the list keeps itself up to date whenever you use SABİS.
 | `settings.js` | Which features are on, shared by every part. |
 | `quiz.js` | Quiz helpers shared by every part: matches a quiz from a course's *Sınavlar* tab with its dates from the exam site. |
 | `esinav.js` | Runs on the exam site (`esinav.sabis.sakarya.edu.tr`). Only reads the quiz info and *Sınav Listesi* pages you open, for their start and end times. It never clicks anything there. |
+| `tasks.js` | Own tasks: saving them, their form and when they are reminded. |
 | `list-view.js` / `list-view.css` | The list in the popup, plus the helpers the SABİS page shares with it. |
 | `page-view.js` / `page-view.css` | The *Ödevler ve Sınavlar* page inside SABİS, and the `.ics` export. It is drawn in a shadow root, so SABİS's styles and the extension's never mix. |
 | `background.js` | Service worker. Updates the badge, sends reminders and alerts (new homework, new quizzes, exam changes), and every 15 minutes asks an open SABİS tab to sync if the last sync is over 3 hours old. |

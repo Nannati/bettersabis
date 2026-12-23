@@ -19,6 +19,9 @@ değişeceğini görebilirsiniz. "Transkript" açıldığında, açıklanan harf
 Dersler" sayfası bir kez okunur. Notlarınız saklanmaz; yalnızca derslerin AKTS değerleri tarayıcınızda
 saklanır.
 
+**Kendi görevleriniz:** Eklediğiniz görevlerin adı, tarihi ve saati yalnızca tarayıcınızda saklanır;
+görevi sildiğinizde kaydı da silinir.
+
 **Nerede saklanır?**
 Yalnızca kendi tarayıcınızda (`chrome.storage.local`). Hiçbir sunucuya, geliştiriciye veya üçüncü
 bir tarafa **gönderilmez**. Eklentinin kendi sunucusu yoktur; analiz, reklam veya takip kodu içermez.
@@ -53,6 +56,8 @@ information system. It is not affiliated with Sakarya University or BAUM.
   grades shown on the page, and on "Transkript" you can try other letters to see how your average
   would change. When "Transkript" opens, "Seçilen Dersler" is read once for announced letters. On
   "Seçilen Dersler" you can also try other scores. Your grades are not stored; only each course's AKTS is kept in your browser.
+- **Your own tasks:** the name, date and time of tasks you add are kept only in your browser, and are
+  removed when you delete the task.
 - **Where it is stored:** only in your browser (`chrome.storage.local`). Nothing is sent to any
   server, to the developer or to any third party. The extension has no server of its own and no
   analytics, ads or tracking.
