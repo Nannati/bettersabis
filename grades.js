@@ -10,6 +10,8 @@
 //   and shown with two, rounding the third decimal half up.
 // From the Ölçme ve Değerlendirme Yönergesi (Senate, 12.09.2025):
 // - Madde 11 (10): with a Final below 40 the letter is FD at best, whatever the total is.
+// - Madde 12 (3), (11): letters are given by the total rounded to two decimals, from Tablo 1. For
+//   most courses that total is first adjusted to the class (EBDS), which can't be known here.
 // - Madde 13 (2): a make-up exam's score is used in place of the Final's.
 
 (() => {
@@ -21,6 +23,11 @@
 
   // Below this score on the Final (or its make-up) the course is failed.
   const EXAM_MINIMUM = 40;
+
+  // Tablo 1: the lowest total for each letter.
+  const LETTER_FLOORS = [
+    ['AA', 90], ['BA', 85], ['BB', 80], ['CB', 75], ['CC', 65], ['DC', 58], ['DD', 50], ['FD', 40], ['FF', 0],
+  ];
 
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const lower = (s) => norm(s).toLocaleLowerCase('tr-TR');
@@ -115,6 +122,16 @@
     const final = rows.find(isFinal);
     if (final && final.score == null) return final;
     return (final && !rows.some((r) => isMakeup(r) && r.score != null) && makeup) || null;
+  }
+
+  // The letter Tablo 1 gives for the scores, before any adjustment to the class: an estimate.
+  // null until every score is in. With a Final (or its make-up) below 40 it is FD at best.
+  function estimatedLetter(rows) {
+    const s = scoreSoFar(rows);
+    if (s.weight < s.total || s.total < 99) return null; // 99: thirds may add up to 99,99
+    const exam = rows.find((r) => isMakeup(r) && r.score != null) || rows.find(isFinal);
+    const points = exam && exam.score < EXAM_MINIMUM ? Math.min(s.points, 49.99) : s.points;
+    return LETTER_FLOORS.find(([, floor]) => points >= floor)[0];
   }
 
   // Three decimals, then two shown: 2.9249 -> 2.92, 2.925 -> 2.93 (Madde 17).
@@ -244,6 +261,6 @@
 
   window.BetterSabisGrades = {
     COEFFICIENTS, LETTERS, parseNumber, countsInAverage, parseGradeCards, scoreSoFar, roundAverage, termAverage, parseAkts,
-    parseTranscript, transcriptTotals, EXAM_MINIMUM, openExam, announcedLetters,
+    parseTranscript, transcriptTotals, EXAM_MINIMUM, openExam, estimatedLetter, announcedLetters,
   };
 })();

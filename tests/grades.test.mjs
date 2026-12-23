@@ -79,6 +79,30 @@ test('openExam: the Final, or the make-up once the Final has a score', () => {
   assert.equal(openExam([mid]), null);
 });
 
+test('estimatedLetter: Tablo 1, once every score is in', () => {
+  const { estimatedLetter } = window.BetterSabisGrades;
+  const rows = (mid, final, makeup) => [
+    { weight: 50, type: 'Ara Sınav', score: mid },
+    { weight: 50, type: 'Final', score: final },
+    ...(makeup === undefined ? [] : [{ weight: 50, type: 'Bütünleme', score: makeup }]),
+  ];
+  // Both sides of every limit.
+  for (const [total, letter] of [[100, 'AA'], [90, 'AA'], [89.99, 'BA'], [85, 'BA'], [84.99, 'BB'], [80, 'BB'],
+    [79.99, 'CB'], [75, 'CB'], [74.99, 'CC'], [65, 'CC'], [64.99, 'DC'], [58, 'DC'], [57.99, 'DD'], [50, 'DD'],
+    [49.99, 'FD'], [40, 'FD'], [39.99, 'FF'], [0, 'FF']]) {
+    assert.equal(estimatedLetter(rows(total, total)), letter, String(total));
+  }
+  assert.equal(estimatedLetter(rows(80, null)), null); // the Final is still to come
+  assert.equal(estimatedLetter([{ weight: 40, type: 'Ara Sınav', score: 90 }]), null); // no Final in the table
+  assert.equal(estimatedLetter([]), null);
+  assert.equal(estimatedLetter(rows(100, 39)), 'FD'); // 69,5, but the Final is below 40
+  assert.equal(estimatedLetter(rows(100, 40)), 'CC');
+  assert.equal(estimatedLetter(rows(30, 39)), 'FF');
+  assert.equal(estimatedLetter(rows(80, 20, null)), 'FD'); // the make-up isn't in yet
+  assert.equal(estimatedLetter(rows(80, 20, 60)), 'CC'); // the make-up replaces the Final
+  assert.equal(estimatedLetter(rows(100, 60, 30)), 'FD');
+});
+
 test('roundAverage keeps three decimals and shows two, rounding half up', () => {
   assert.equal(roundAverage(2.925), 2.93);
   assert.equal(roundAverage(2.9249), 2.92);

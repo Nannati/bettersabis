@@ -4,6 +4,8 @@
 // as in the regulation). To try other letters, use the Transkript page (transcript-view.js).
 // "What if": while a course still has scores to come, its scores can be typed over to see the
 // total change. None of it is saved.
+// Once every score is in (or typed), an estimated letter is shown until SABİS publishes the real
+// one. It is from the directive's fixed table; the real letter also depends on the class.
 // The course's AKTS is read once from its course page; only when SABİS doesn't give it can it
 // be typed in. Only the AKTS is saved, in this browser (chrome.storage.local); scores and
 // letters are read from the page each time and never stored.
@@ -88,7 +90,10 @@
         <button type="button" class="bsg-reset btn btn-primary btn-sm font-weight-bold"></button>
       </div>
       <div class="d-flex justify-content-between align-items-center" style="min-height: calc(2.35rem + 2px)">
-        <span class="bsg-letter-label text-muted font-weight-bold"></span>
+        <span class="text-muted" style="line-height: 1.25">
+          <span class="bsg-letter-label font-weight-bold"></span>
+          <small class="bsg-source" style="display: none"></small>
+        </span>
         <span class="d-flex align-items-center">
           <span class="bsg-letter mr-3"></span>
           <span class="bsg-akts-value font-weight-bolder" hidden></span>
@@ -98,6 +103,7 @@
       </div>`;
     const $ = (sel) => box.querySelector(sel);
     $('.bsg-score-label').textContent = t('gradeScoreLabel');
+    $('.bsg-source').textContent = t('gradeEstimateSource');
     $('.bsg-akts-label').textContent = t('gradeAkts');
     $('.bsg-akts-value').title = t('gradeAktsReadTitle');
 
@@ -111,17 +117,6 @@
       save({ courseAktsTyped: typed });
       render();
     });
-
-    $('.bsg-letter-label').textContent = t('gradeLetterLabel');
-    const letter = $('.bsg-letter');
-    if (c.letter) {
-      letter.textContent = c.letter;
-      letter.classList.add('font-weight-bolder');
-      if (!G.countsInAverage(c.letter)) letter.title = t('gradeNotCounted');
-    } else {
-      letter.textContent = t('gradeLetterNone');
-      letter.classList.add('text-muted', 'font-weight-bold');
-    }
 
     // The scores can be typed over until the letter is out, and after a failing letter while
     // the make-up exam is still to come.
@@ -143,7 +138,8 @@
     body.append(box);
     return {
       score: $('.bsg-score'), aktsValue: $('.bsg-akts-value'), aktsInput,
-      inputs, exam, minimum: $('.bsg-minimum'), resetRow: $('.bsg-reset-row'),
+      inputs, exam, minimum: $('.bsg-minimum'), letterLabel: $('.bsg-letter-label'), letter: $('.bsg-letter'), source: $('.bsg-source'),
+      resetRow: $('.bsg-reset-row'),
     };
   }
 
@@ -168,9 +164,32 @@
     if (failed) v.minimum.textContent = t('gradeMinimum', v.exam.type, G.EXAM_MINIMUM);
   }
 
+  // SABİS's letter, or an estimate: before the letter is out, and while other scores are tried.
+  function renderLetter(c, v, rows) {
+    const trying = c.rows.some((r) => what.has(r));
+    const estimate = !c.letter || trying ? G.estimatedLetter(rows) : null;
+    const letter = estimate || c.letter;
+    v.letterLabel.textContent = t(estimate ? 'gradeEstimateLabel' : 'gradeLetterLabel');
+    v.letter.textContent = letter || t('gradeLetterNone');
+    v.letter.classList.toggle('font-weight-bolder', !!letter);
+    v.letter.classList.toggle('font-weight-bold', !letter);
+    v.letter.classList.toggle('text-muted', !letter);
+    v.letter.classList.toggle('text-warning', !!estimate && trying);
+    let title = '';
+    if (estimate) title = t('gradeEstimateTitle');
+    else if (!letter) title = t('gradeEstimateWaiting');
+    else if (!G.countsInAverage(letter)) title = t('gradeNotCounted');
+    v.letter.title = title;
+    v.letterLabel.title = title;
+    v.source.title = title;
+    show(v.source, !!estimate, 'block');
+  }
+
   function renderCard(c, v) {
-    const s = G.scoreSoFar(c.rows.map((r) => ({ ...r, score: scoreOf(r) })));
+    const rows = c.rows.map((r) => ({ ...r, score: scoreOf(r) }));
+    const s = G.scoreSoFar(rows);
     renderWhatIf(c, v);
+    renderLetter(c, v, rows);
     if (s.weight === 0) {
       v.score.textContent = t('gradeScoreNone');
       v.score.title = '';
