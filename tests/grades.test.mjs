@@ -198,3 +198,24 @@ test('announcedLetters: letters on Seçilen Dersler the transcript does not have
     [['ÖRNEK DERS B', 'BA', 'CC'], ['SEÇMELİ DERS', 'ALMADI', 'BB']]);
   assert.deepEqual(unmatched, [{ name: 'BAŞKA SEÇMELİ', letter: 'BA' }]);
 });
+
+test('graduation: AKTS passed, the average and the courses still to pass', () => {
+  const { graduation } = window.BetterSabisGrades;
+  const terms = transcript();
+  const names = (list) => list.map((x) => `${x.term}: ${x.course.name}`);
+  const g = graduation(terms);
+  // 4 + 6 + 3 + 5 + 2 (YT) in term 1, 6 in term 2; FD, FF and GR are not passed.
+  assert.equal(g.akts, 26);
+  assert.equal(g.average, 1.87);
+  assert.equal(g.required, null); // the made-up plan has 3 terms
+  assert.deepEqual(names(g.failed), ['1. Yarıyıl: ÖRNEK DERS E', '2. Yarıyıl: ÖRNEK DERS F', '2. Yarıyıl: ÖRNEK DERS G']);
+  assert.deepEqual(names(g.notTaken), ['2. Yarıyıl: SEÇMELİ DERS', '3. Yarıyıl: ÖRNEK DERS I', '3. Yarıyıl: ÖRNEK DERS J']);
+
+  const [ff] = terms[1].courses;
+  const what = graduation(terms, (c) => (c === ff ? 'DD' : c.letter));
+  assert.equal(what.akts, 30);
+  assert.equal(what.failed.length, 2);
+
+  const plan = (n) => graduation(Array.from({ length: n }, () => ({ title: '', courses: [] }))).required;
+  assert.deepEqual([4, 8, 10, 12, 6].map(plan), [120, 240, 300, 360, null]);
+});

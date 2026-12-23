@@ -8,6 +8,8 @@
 //   count as FF; MU, YT, YZ and E are not part of the average.
 // - Madde 17: average = sum(AKTS × coefficient) / sum(AKTS), worked out to three decimals
 //   and shown with two, rounding the third decimal half up.
+// - Madde 32: to graduate, pass every course of the plan, have an average of at least 2.00 and
+//   complete the program's AKTS (see PROGRAM_AKTS).
 // From the Ölçme ve Değerlendirme Yönergesi (Senate, 12.09.2025):
 // - Madde 11 (10): with a Final below 40 the letter is FD at best, whatever the total is.
 // - Madde 12 (3), (11): letters are given by the total rounded to two decimals, from Tablo 1. For
@@ -241,6 +243,39 @@
     });
   }
 
+  // Madde 16 (4) b: the letters a course is passed with.
+  const PASSING = new Set(['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'YT', 'MU']);
+  const NOT_TAKEN = 'ALMADI';
+
+  // Madde 32: number of terms in the plan -> AKTS to complete. The transcript's own AKTS can't be
+  // added up for this: an elective that isn't taken yet is listed without its AKTS.
+  const PROGRAM_AKTS = { 4: 120, 8: 240, 10: 300, 12: 360 };
+  const GRADUATION_AVERAGE = 2;
+
+  // How far the student is from graduating. letterOf(course) gives the letter to count with.
+  // Returns { akts, required, average, failed, notTaken }: required is null for a plan of
+  // another length, average is null without letters, the lists hold { term, course } to pass.
+  function graduation(terms, letterOf = (c) => c.letter) {
+    let akts = 0;
+    const failed = [];
+    const notTaken = [];
+    for (const term of terms) {
+      for (const course of term.courses) {
+        const letter = letterOf(course);
+        if (PASSING.has(letter)) akts += course.akts;
+        else (letter && letter !== NOT_TAKEN ? failed : notTaken).push({ term: term.title, course });
+      }
+    }
+    const overall = transcriptTotals(terms, letterOf).pop()?.overall;
+    return {
+      akts: Math.round(akts * 100) / 100,
+      required: PROGRAM_AKTS[terms.length] ?? null,
+      average: overall?.akts ? overall.average : null,
+      failed,
+      notTaken,
+    };
+  }
+
   // Letters announced on Seçilen Dersler that the transcript doesn't have yet. cards are from
   // parseGradeCards. Courses are matched by name; one that is not in the transcript under that
   // name (often an elective), or is there twice, is given back in `unmatched`.
@@ -261,6 +296,6 @@
 
   window.BetterSabisGrades = {
     COEFFICIENTS, LETTERS, parseNumber, countsInAverage, parseGradeCards, scoreSoFar, roundAverage, termAverage, parseAkts,
-    parseTranscript, transcriptTotals, EXAM_MINIMUM, openExam, estimatedLetter, announcedLetters,
+    parseTranscript, transcriptTotals, graduation, GRADUATION_AVERAGE, EXAM_MINIMUM, openExam, estimatedLetter, announcedLetters,
   };
 })();
